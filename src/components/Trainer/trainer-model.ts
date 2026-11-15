@@ -8,9 +8,11 @@ import {
   applyAction,
   bottomHands,
   bottomTarget,
+  compareBoss,
   evaluateKickerHand,
   isKickerGame,
   refusalSeats,
+  seatOrderFrom,
 } from '../../engine'
 import {
   ALL_CALLS,
@@ -24,7 +26,7 @@ import {
   chooseCall,
 } from '../../strategy'
 import { HintNames, HintStats, hintStats } from '../Play/hint-stats'
-import { YOU, newTable } from '../Play/play-model'
+import { YOU, bossHandName, newTable } from '../Play/play-model'
 
 /**
  * The decision trainer's pure side. A situation is a real moment from a
@@ -378,6 +380,34 @@ const ordinal = (n: 1 | 2) => (n === 1 ? '1st' : '2nd')
 const plural = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`
 
+/** "Ben", "Ben and Cass", "Ben, Cass and Dev" */
+export const listText = (items: string[]) =>
+  items.length <= 1
+    ? (items[0] ?? '')
+    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+
+/**
+ * Boss, once the Boss came up: what the table can see. `showing` is the
+ * Boss's dice outside the secret roll (`hidden` dice were re-rolled in
+ * secret); `done` took their last roll, in order; `after` roll after you;
+ * `worstDone` holds the worst of the final hands (beat it and you're safe).
+ */
+export function bossTable(state: GameState) {
+  const phase = state.phase
+  if (phase.kind !== 'boss' || phase.stage !== 'comeUp') return null
+  const order = seatOrderFrom(state, phase.boss, phase.players).slice(1)
+  const done = order.filter((id) => !phase.waiting.includes(id))
+  const mine = order.indexOf(YOU)
+  const after = order.filter((id, i) => i > mine && phase.waiting.includes(id))
+  const showing = state.dice[phase.boss].filter(
+    (_, i) => !phase.hidden.includes(i)
+  )
+  const worstDone = [...done].sort((a, b) =>
+    compareBoss(state.dice[a], state.dice[b])
+  )[0]
+  return { done, after, showing, hidden: phase.hidden.length, worstDone }
+}
+
 /**
  * The situation in words: `heading` names the moment, `detail` gives what
  * the decision turns on. Hands and calls are named by the page (`names`).
@@ -475,9 +505,36 @@ export function describe(
             ? `You have ${names.hand(dice)}. Roll once more in secret, keeping dice that still beat the table; then you decide whether everyone comes up.`
             : `After your secret roll you have ${names.hand(dice)}. Come up (everyone gets one last roll, the worst hand loses), or pick ’em up (no loser)?`,
       }
+    const t = bossTable(state)!
+    const boss = names.player(phase.boss)
+    const list = (ids: string[]) => listText(ids.map(names.player))
+    const started = phase.bossRoll
+      ? `The call is Boss. ${boss} had the best roll (${bossHandName(phase.bossRoll)}), so ${boss} is the Boss`
+      : `The call is Boss, and ${boss} is the Boss`
+    const secret = t.hidden
+      ? `: kept ${plural(5 - t.hidden, 'die', 'dice')}, rolled ${t.hidden} in secret and came up. That’s at least ${bossHandName(t.showing)}; the rest stays hidden until the end.`
+      : `: kept all five (${bossHandName(t.showing)}) and came up.`
+    const order =
+      (t.done.length
+        ? ` Already rolled: ${list(t.done)}.`
+        : ' You roll first.') +
+      (t.after.length
+        ? ` Still to roll after you: ${list(t.after)}.`
+        : t.done.length
+          ? ' You’re last.'
+          : '')
+    const worst = t.worstDone
+    // "Ben’s two pair", "Cass’s pair of 4s": no article after a possessive
+    const theirs = (id: string) =>
+      `${names.player(id)}’s ${names.hand(state.dice[id]).replace(/^an? /, '')}`
+    const target = !worst
+      ? ''
+      : compareBoss(dice, state.dice[worst]) > 0
+        ? ` You already beat ${theirs(worst)}, the worst final hand so far: stand and you’re safe.`
+        : ` The worst final hand so far is ${theirs(worst)}: beat it and you’re safe.`
     return {
-      heading: `${names.player(phase.boss)} came up`,
-      detail: `Your last roll. You have ${names.hand(dice)}; the worst hand at the table takes the pencil.`,
+      heading: `Boss: ${boss} came up`,
+      detail: `${started}${secret}${order} You have ${names.hand(dice)}, with one last roll; the worst hand at the table, the Boss’s included, takes the pencil.${target}`,
     }
   }
   return { heading: '', detail: '' }

@@ -17,7 +17,7 @@ import {
   tresAwayScore,
 } from '../../engine'
 import { botAction } from '../../strategy'
-import { BOSS_NAMES, razzleName } from '../Dice/hand-groups'
+import { razzleName } from '../Dice/hand-groups'
 
 /**
  * The pure side of playing against bots: setting up a table, whose move it
@@ -41,16 +41,40 @@ export function newTable(bots: number, seed: number, rules: Partial<HouseRules> 
 }
 
 /**
+ * A Boss hand with the faces that rank it: "a high 6", "a pair of 5s",
+ * "two pair, 6s and 2s", "three 4s", "a full house, 6s over 1s", "four 4s".
+ * Works on fewer than five dice (a Boss's dice still showing).
+ */
+export function bossHandName(dice: number[]): string {
+  if (!dice.length) return 'nothing'
+  const { category, ranks } = bossHand(dice as Dice)
+  const [a] = ranks
+  switch (category) {
+    case 'high-card':
+      return `a high ${a}`
+    case 'pair':
+      return `a pair of ${a}s`
+    case 'two-pair':
+      return `two pair, ${a}s and ${ranks[2]}s`
+    case 'three-of-a-kind':
+      return `three ${a}s`
+    case 'full-house':
+      return `a full house, ${a}s over ${ranks[3]}s`
+    case 'four-of-a-kind':
+      return `four ${a}s`
+    default:
+      return `five ${a}s`
+  }
+}
+
+/**
  * A hand in words: "three 2s", "a kicker of 9", "no 10-3", "a score of 7",
  * "a full house". `kept`: positions committed in a kicker game; `gameName`
  * names the call's game (from games-config.js, which TypeScript can't import).
  */
 export function handText(dice: Dice, call: Call, kept: number[], gameName: (call: Call) => string): string {
   if (call.game === 'tres-away') return `a score of ${tresAwayScore(dice)}`
-  if (call.game === 'boss') {
-    const name = BOSS_NAMES[bossHand(dice).category]
-    return /^(two|three|four|five)/.test(name) ? name : `a ${name}`
-  }
+  if (call.game === 'boss') return bossHandName(dice)
   if (call.game === 'razzle') {
     const { count, face } = razzleScore(dice)
     return razzleName(count, face)

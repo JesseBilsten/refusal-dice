@@ -19,10 +19,11 @@ import { formatCallLabel, GAMES_MAP } from '../../lib/games-config'
 import { cn } from '../../lib/utils'
 import { standings, viewFor } from '../../engine'
 import { acceptOddsFor, acceptOddsOf, callLoss } from '../../strategy'
-import { YOU, handText } from '../Play/play-model'
+import { YOU, bossHandName, handText } from '../Play/play-model'
 import {
   FOCUSES,
   addToTally,
+  bossTable,
   describe,
   drawSituation,
   emptyTally,
@@ -81,21 +82,42 @@ function namesFor(state) {
   }
 }
 
+const cap = (t) => `${t.charAt(0).toUpperCase()}${t.slice(1)}`
+
 /**
  * The line under a seat while playing from the bottom: the hand, and how
- * many rolls that player has left (or that they're safe)
+ * many rolls that player has left (or that they're safe). Boss has its own.
  */
 function seatDetail(state, id, names) {
   const phase = state.phase
+  if (phase.kind === 'boss') return bossSeatDetail(state, id, names)
   if (phase.kind !== 'play') return undefined
   const st = standings(state).find((s) => s.player === id)
   if (!st) return undefined
   if (st.status === 'safe') return 'In the cup: safe this round'
   const hand = names.hand(state.dice[id], phase.rolling[id]?.kept ?? [])
-  const rolls = st.allDay
-    ? 'all day'
-    : `${st.rollsLeft} ${st.rollsLeft === 1 ? 'roll' : 'rolls'} left`
-  return `${hand.charAt(0).toUpperCase()}${hand.slice(1)} · ${rolls}`
+  return `${cap(hand)} · ${st.allDay ? 'all day' : `${st.rollsLeft} ${st.rollsLeft === 1 ? 'roll' : 'rolls'} left`}`
+}
+
+/** Boss: who's the Boss, who has taken their last roll (stood or rolled), who's still to roll */
+function bossSeatDetail(state, id, names) {
+  const phase = state.phase
+  const t = bossTable(state)
+  if (id === phase.boss)
+    return t
+      ? t.hidden
+        ? `The Boss · came up · at least ${bossHandName(t.showing)}, ${t.hidden} rolled in secret`
+        : `The Boss · came up · ${bossHandName(t.showing)}`
+      : 'The Boss · rolling in secret'
+  const hand = cap(names.hand(state.dice[id]))
+  if (!t) return hand
+  if (id === YOU) return `${hand} · your last roll`
+  if (!t.done.includes(id)) return `${hand} · last roll still to come`
+  const from = state.log.map((e) => e.type).lastIndexOf('comeUp')
+  const stood = state.log
+    .slice(from)
+    .some((e) => e.type === 'stood' && e.player === id)
+  return `${hand} · ${stood ? 'stood' : 'rolled'}, all day`
 }
 
 /** The dice to show for a seat: your own whole, others as the table sees them */

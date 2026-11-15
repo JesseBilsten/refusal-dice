@@ -22,11 +22,12 @@ import {
   playOutRound,
   simulateDecision,
 } from '../strategy'
-import { YOU } from '../components/Play/play-model'
+import { YOU, bossHandName } from '../components/Play/play-model'
 import {
   FOCUSES,
   Focus,
   addToTally,
+  bossTable,
   describe as describeSituation,
   drawSituation,
   emptyTally,
@@ -470,4 +471,43 @@ describe('refusal questions', () => {
     expect(made).not.toContain('I hold nothing')
     expect(made).not.toContain('worth accepting')
   })
+})
+
+describe('Boss, after the Boss came up', () => {
+  // E-1D9KQG0: Ava is the Boss and came up; Ben rolled, Cass stood, Dev rolled; you're last
+  const code = parseSituationCode('E-1D9KQG0')!
+  const s = drawSituation(code.seed, code.focus, () => names)
+
+  test('names the call, the Boss’s roll and what still shows, who has rolled, and the hand to beat', () => {
+    const { heading, detail } = describeSituation(s, {
+      ...names,
+      hand: (dice: number[]) => bossHandName(dice),
+    })
+    expect(heading).toBe('Boss: ava came up')
+    expect(detail).toContain('The call is Boss.')
+    expect(detail).toContain('had the best roll (three 4s)')
+    expect(detail).toContain('rolled 1 in secret')
+    expect(detail).toContain('at least three 4s')
+    expect(detail).toContain('Already rolled: ben, cass and dev. You’re last.')
+    expect(detail).toContain('two pair, 5s and 4s')
+    expect(detail).toContain('ben’s two pair, 6s and 2s: beat it')
+  })
+
+  test('the table as the page shows it reads only public dice', () => {
+    const t = bossTable(s.state)!
+    expect(t.done).toEqual(['ben', 'cass', 'dev'])
+    expect(t.after).toEqual([])
+    expect(t.hidden).toBe(1)
+    expect(t.showing).toHaveLength(4)
+    expect(t.worstDone).toBe('ben')
+  })
+})
+
+test('Boss hands are named with the faces that rank them', () => {
+  expect(bossHandName([2, 3, 6, 6, 2])).toBe('two pair, 6s and 2s')
+  expect(bossHandName([1, 1, 6, 6, 6])).toBe('a full house, 6s over 1s')
+  expect(bossHandName([4, 1, 4, 2, 4])).toBe('three 4s')
+  expect(bossHandName([1, 2, 3, 4, 6])).toBe('a high 6')
+  expect(bossHandName([5, 5, 1, 2, 3])).toBe('a pair of 5s')
+  expect(bossHandName([4, 4, 4, 5])).toBe('three 4s')
 })

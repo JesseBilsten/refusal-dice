@@ -20,6 +20,15 @@ bumps the version once and adds its entry here.
   `src/strategy/accept-odds.ts` (`npm run generate:accept-odds`: every
   roll played 200 rounds each way against solid bots, for both Monterey
   rule sets).
+- **Trainer: Boss, after the Boss comes up.** The situation now names the
+  call, the Boss's roll as the table saw it, what still shows after the
+  secret roll ("at least three 4s"), who has already taken their last
+  roll and who rolls after you, and the worst final hand so far (beat it
+  and you're safe). Each seat says whether that player stood or rolled,
+  or still has their last roll to come.
+- **Boss hands name their faces** everywhere they're described: "two
+  pair, 6s and 2s", "a full house, 6s over 1s". The engine keeps the
+  Boss's opening roll on record (`bossRoll`).
 
 ## 1.12.0
 
