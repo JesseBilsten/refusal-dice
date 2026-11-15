@@ -342,6 +342,9 @@ describe('Boss', () => {
       stage: 'bossRoll',
       bossDice: [0, 1],
     })
+    // The Boss's roll as everyone saw it stays on record through the secret roll
+    const seen = [...g.dice.a]
+    expect((g.phase as { bossRoll?: number[] }).bossRoll).toEqual(seen)
     expect(() =>
       applyAction(g, { type: 'reroll', player: 'a', keep: [0] })
     ).toThrow(/someone else the Boss/)
@@ -350,6 +353,7 @@ describe('Boss', () => {
     expect(g.dice.a).toEqual([6, 6, 1, 1, 2])
     // the Boss's extra roll is secret
     expect(viewFor(g, 'b').dice.a).toEqual([6, 6, null, null, null])
+    expect((g.phase as { bossRoll?: number[] }).bossRoll).toEqual(seen)
 
     g = applyAction(g, { type: 'comeUp', player: 'a' })
     expect(g.phase).toMatchObject({ stage: 'comeUp', waiting: ['b', 'c'] })
