@@ -59,6 +59,7 @@ import HintCard from '../components/Play/HintCard'
 import CallPlacard from '../components/Play/CallPlacard'
 import Setup from '../components/Play/Setup'
 import Trainer from '../components/Trainer'
+import TrainerStats from '../components/Trainer/TrainerStats'
 import AcceptWithoutGame from '../components/GameDetail/AcceptWithout'
 import { SpeedPicker, Transport } from '../components/Play/TableControls'
 import { Badge } from '../components/ui/badge'
@@ -118,6 +119,36 @@ import { Code, Specimen } from './DocKit'
 const PlayersDemo = ({ children }) => (
   <div className="grid gap-3 sm:grid-cols-2">{children}</div>
 )
+
+// 40 sample decisions: costly refusals in Monterey and Boss rolls early on, mostly best lately
+const SAMPLE_STATS = Array.from({ length: 40 }, (_, i) => {
+  const early = i < 15
+  const kind = ['refusal', 'call', 'roll', 'order'][i % 4]
+  const game = { refusal: 'monterey', call: '10-2', roll: 'boss', order: null }[
+    kind
+  ]
+  const costly = early ? i % 2 === 0 : i % 9 === 0
+  return { k: kind, g: game, v: costly ? 'c' : i % 3 ? 'b' : 't', c: costly ? 0.06 : 0 }
+})
+
+function TrainerStatsExample() {
+  const [records, setRecords] = useState(SAMPLE_STATS)
+  const [drill, setDrill] = useState(null)
+  return (
+    <div className="space-y-3">
+      <TrainerStats
+        records={records}
+        onDrill={setDrill}
+        onClear={() => setRecords([])}
+      />
+      {drill && (
+        <p className="text-sm text-muted-foreground">
+          The trainer would switch to {drill} decisions.
+        </p>
+      )}
+    </div>
+  )
+}
 
 function TabsDemo() {
   const [tab, setTab] = useState('keep')
@@ -1014,6 +1045,8 @@ export const EXAMPLES = {
   trainer: () => <Trainer />,
   // Shown on Ship Captain Crew, where partial matches are close calls
   'accept-without': () => <AcceptWithoutGame gameId="ship-captain-crew" />,
+  // Sample stats: 40 decisions, better lately, two weak spots
+  'trainer-stats': () => <TrainerStatsExample />,
   'hint-card': () => (
     <Specimen>
       <HintCard
