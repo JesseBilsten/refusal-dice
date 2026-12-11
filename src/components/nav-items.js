@@ -19,6 +19,7 @@ export const NAV_GROUPS = [
     items: [
       { to: '/odds-lab', label: 'Odds Lab' },
       { to: '/strategy-assistant', label: 'Strategy' },
+      { to: '/trainer', label: 'Trainer' },
     ],
   },
   {
