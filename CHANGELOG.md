@@ -4,6 +4,17 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.15.0
+
+- **Trainer: your stats.** Every decision the trainer grades is now kept
+  in this browser (the newest 1,000), ready for a stats panel: how often
+  your picks are best or close, the pencils your other picks gave away,
+  your last 25 against the ones before, each kind of decision, and up to
+  three weak spots (the kind and game where you give away the most per
+  decision) with a button to practise that kind.
+- **TrainerStats (proposed, `/design/trainer-stats/`).** The panel shows
+  sample stats there; it goes under the trainer once approved.
+
 ## 1.14.0
 
 - **The decision trainer is live at `/trainer`** (Get better → Trainer).
