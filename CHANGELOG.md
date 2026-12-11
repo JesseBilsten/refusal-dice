@@ -4,6 +4,15 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.14.0
+
+- **The decision trainer is live at `/trainer`** (Get better → Trainer).
+  It deals a real moment from a game against solid bots, asks what you'd
+  do, then shows every option's chance of the pencil with a verdict and a
+  running tally. Practise calling, call order, refusing or rolling, or
+  everything mixed. Approved 2026-12-11; feedback welcome through
+  Report a problem.
+
 ## 1.13.0
 
 - **Trainer: accepting without the game.** When you're a refusal and
