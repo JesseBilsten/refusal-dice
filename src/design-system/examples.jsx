@@ -1054,12 +1054,13 @@ export const EXAMPLES = {
       <ReferenceCard />
       <div className="space-y-2">
         <p className="text-sm text-muted-foreground">
-          The print sheets: ten fronts, then ten backs, with trim guides.
+          The print sheets: ten fronts, then ten backs, with crop marks in
+          the margins.
         </p>
         <div className="overflow-x-auto rounded-md border">
           <div className="flex w-max gap-4 p-4">
-            <CardSheet side="front" guides />
-            <CardSheet side="back" guides />
+            <CardSheet side="front" marks />
+            <CardSheet side="back" marks />
           </div>
         </div>
       </div>

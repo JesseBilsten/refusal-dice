@@ -177,9 +177,7 @@ export function ReferenceCardBack({ className }) {
       <dl className="ref-card-games mt-1 grid gap-x-1.5">
         {GAME_LINES.map(([id, needs, kicker]) => (
           <React.Fragment key={id}>
-            <dt className="font-bold">
-              {getGameFullName(id)}
-            </dt>
+            <dt className="font-bold">{getGameFullName(id)}</dt>
             <dd>
               {needs}
               {kicker && (
@@ -196,8 +194,64 @@ export function ReferenceCardBack({ className }) {
   )
 }
 
-/** Ten fronts or ten backs on a US Letter sheet (Avery 8371 layout); `guides` draws trim lines for plain paper */
-export function CardSheet({ side = 'front', guides = false, className }) {
+/* The sheet's grid, in inches: where the cuts fall (Avery 8371: 2 × 5 cards of 3.5 × 2 in) */
+const SHEET = { w: 8.5, h: 11, left: 0.75, top: 0.5, card: { w: 3.5, h: 2 } }
+const CUTS_X = [0, 1, 2].map((i) => SHEET.left + i * SHEET.card.w)
+const CUTS_Y = [0, 1, 2, 3, 4, 5].map((i) => SHEET.top + i * SHEET.card.h)
+/** Crop marks start this far from the cards and run this long, all in the margins */
+const MARK_GAP = 0.0625
+const MARK_LEN = 0.25
+
+/**
+ * Crop marks: short lines in the sheet's margins, in line with every cut,
+ * so the cards themselves carry no lines. Drawn in inches over the sheet.
+ */
+function CropMarks() {
+  const lines = []
+  const top = SHEET.top
+  const bottom = SHEET.top + 5 * SHEET.card.h
+  const left = SHEET.left
+  const right = SHEET.left + 2 * SHEET.card.w
+  CUTS_X.forEach((x) => {
+    lines.push([x, top - MARK_GAP - MARK_LEN, x, top - MARK_GAP])
+    lines.push([x, bottom + MARK_GAP, x, bottom + MARK_GAP + MARK_LEN])
+  })
+  CUTS_Y.forEach((y) => {
+    lines.push([left - MARK_GAP - MARK_LEN, y, left - MARK_GAP, y])
+    lines.push([right + MARK_GAP, y, right + MARK_GAP + MARK_LEN, y])
+  })
+  return (
+    <svg
+      aria-hidden
+      className="card-sheet-marks text-card-foreground"
+      viewBox={`0 0 ${SHEET.w} ${SHEET.h}`}
+    >
+      {lines.map(([x1, y1, x2, y2], i) => (
+        <line
+          key={i}
+          x1={x1}
+          y1={y1}
+          x2={x2}
+          y2={y2}
+          stroke="currentColor"
+          strokeWidth={0.5 / 72}
+        />
+      ))}
+    </svg>
+  )
+}
+
+/**
+ * Ten fronts or ten backs on a US Letter sheet (Avery 8371 layout).
+ * `marks`: crop marks in the margins, for cutting plain card stock;
+ * `guides`: dashed trim lines on the cards themselves (screen previews).
+ */
+export function CardSheet({
+  side = 'front',
+  marks = false,
+  guides = false,
+  className,
+}) {
   const Face = side === 'back' ? ReferenceCardBack : ReferenceCardFront
   return (
     <div
@@ -210,6 +264,7 @@ export function CardSheet({ side = 'front', guides = false, className }) {
       {Array.from({ length: 10 }, (_, i) => (
         <Face key={i} className="ref-card-on-sheet" />
       ))}
+      {marks && <CropMarks />}
     </div>
   )
 }

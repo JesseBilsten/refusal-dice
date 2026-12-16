@@ -11,7 +11,8 @@ bumps the version once and adds its entry here.
   with the logo and a QR code to Learn; the ten games and their kickers on
   the back, under the default house rules. Print sheets put ten cards on
   US Letter for Avery 8371-style perforated sheets, fronts and backs lined
-  up for double-sided printing. A `/print/cards` page follows approval.
+  up for double-sided printing, with crop marks in the margins for
+  cutting plain card stock. A `/print/cards` page follows approval.
   New dependency: `qrcode` (MIT), drawn as SVG at build time.
 
 ## 1.15.0
