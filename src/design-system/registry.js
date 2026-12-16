@@ -821,6 +821,15 @@ const DOCS = [
     }
   ),
   pat(
+    'reference-card',
+    'ReferenceCard',
+    'Learn',
+    'components/Print/ReferenceCard.jsx',
+    ['ReferenceCard', 'ReferenceCardFront', 'ReferenceCardBack', 'CardSheet', 'QrCode'],
+    'The printed reference card for the table: a 3.5 × 2 in business card, how a round goes on the front (with the logo and a QR code to /learn), the ten games and their kickers on the back, under the default house rules. `CardSheet` puts ten fronts or ten backs on US Letter for Avery 8371-style sheets (fronts and backs line up printed double-sided, long edge). Print sizes are in points and inches (`.ref-card…` in global.css); `.print-light` keeps it light in dark mode. A `/print/cards` page follows approval.',
+    { status: P, proposed: '2026-12-16' }
+  ),
+  pat(
     'trainer-stats',
     'TrainerStats',
     'Strategy',

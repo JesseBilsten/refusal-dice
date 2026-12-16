@@ -193,6 +193,96 @@
   .eyebrow {
     @apply font-sans text-xs font-semibold uppercase tracking-wide;
   }
+
+  /* ── Print: the reference card (components/Print/ReferenceCard.jsx) ──
+     Paper has physical sizes, so the card's type and boxes are in points and
+     inches here instead of the screen type scale. */
+
+  /* Paper is light: the light theme's colors, whatever the site's theme */
+  .print-light {
+    --color-card: 0 0% 100%;
+    --color-card-foreground: 24 14% 10%;
+    --color-muted-foreground: 25 8% 34%;
+    --color-primary: 221 83% 42%;
+    --color-border: 35 20% 80%;
+    --color-dice: 45 97% 82%;
+    --color-dice-edge: 0 0% 4%;
+    --color-pip-dark: 0 0% 4%;
+    --color-pip-red: 10 77% 48%;
+    --color-pip-blue: 191 60% 42%;
+    color-scheme: light;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* One card: 3.5 × 2 in, with an eighth of an inch kept clear at the edges */
+  .ref-card {
+    box-sizing: border-box;
+    width: 3.5in;
+    height: 2in;
+    padding: 0.125in 0.14in;
+    overflow: hidden;
+    font-family: theme('fontFamily.sans');
+    font-size: 6.2pt;
+    line-height: 1.22;
+  }
+  /* The back has fewer words: a little bigger */
+  .ref-card-back {
+    font-size: 6.5pt;
+    line-height: 1.2;
+  }
+  /* Game names in a narrow column (Ship, Captain, Crew wraps) */
+  .ref-card-games {
+    grid-template-columns: 0.66in 1fr;
+  }
+  .ref-card-back .ref-card-small,
+  .ref-card-back .ref-card-eyebrow {
+    font-size: 6pt;
+  }
+  .ref-card p {
+    max-width: none;
+  }
+  .ref-card-brand {
+    font-size: 8.5pt;
+    line-height: 1;
+  }
+  .ref-card-eyebrow {
+    font-size: 5.6pt;
+    letter-spacing: 0.06em;
+  }
+  .ref-card-small {
+    font-size: 5.6pt;
+  }
+  .ref-card-small .ref-card-brand {
+    font-size: 6.5pt;
+  }
+  .ref-card-qr-col {
+    width: 0.6in;
+  }
+  /* On screen, a card on its own shows its trim line */
+  .ref-card-trim {
+    outline: 1px solid hsl(var(--color-border));
+  }
+
+  /* Ten cards on US Letter, for Avery 8371-style sheets: 2 × 5, no gaps */
+  .card-sheet {
+    box-sizing: border-box;
+    width: 8.5in;
+    height: 11in;
+    padding: 0.5in 0.75in;
+    display: grid;
+    grid-template-columns: repeat(2, 3.5in);
+    grid-template-rows: repeat(5, 2in);
+  }
+  .card-sheet-guides .ref-card-on-sheet {
+    outline: 0.5pt dashed hsl(var(--color-border));
+    outline-offset: -0.25pt;
+  }
+  @media print {
+    .card-sheet {
+      break-after: page;
+    }
+  }
 }
 
 @keyframes pulse {

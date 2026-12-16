@@ -4,6 +4,16 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.16.0
+
+- **A printed reference card (proposed, `/design/reference-card/`).** A
+  3.5 × 2 in business card for the table: how a round goes on the front,
+  with the logo and a QR code to Learn; the ten games and their kickers on
+  the back, under the default house rules. Print sheets put ten cards on
+  US Letter for Avery 8371-style perforated sheets, fronts and backs lined
+  up for double-sided printing. A `/print/cards` page follows approval.
+  New dependency: `qrcode` (MIT), drawn as SVG at build time.
+
 ## 1.15.0
 
 - **Trainer: your stats.** Every decision the trainer grades is now kept

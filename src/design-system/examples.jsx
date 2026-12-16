@@ -60,6 +60,7 @@ import CallPlacard from '../components/Play/CallPlacard'
 import Setup from '../components/Play/Setup'
 import Trainer from '../components/Trainer'
 import TrainerStats from '../components/Trainer/TrainerStats'
+import ReferenceCard, { CardSheet } from '../components/Print/ReferenceCard'
 import AcceptWithoutGame from '../components/GameDetail/AcceptWithout'
 import { SpeedPicker, Transport } from '../components/Play/TableControls'
 import { Badge } from '../components/ui/badge'
@@ -1047,6 +1048,23 @@ export const EXAMPLES = {
   'accept-without': () => <AcceptWithoutGame gameId="ship-captain-crew" />,
   // Sample stats: 40 decisions, better lately, two weak spots
   'trainer-stats': () => <TrainerStatsExample />,
+  // Actual size, then the two print sheets (scroll sideways on a phone)
+  'reference-card': () => (
+    <div className="space-y-6">
+      <ReferenceCard />
+      <div className="space-y-2">
+        <p className="text-sm text-muted-foreground">
+          The print sheets: ten fronts, then ten backs, with trim guides.
+        </p>
+        <div className="overflow-x-auto rounded-md border">
+          <div className="flex w-max gap-4 p-4">
+            <CardSheet side="front" guides />
+            <CardSheet side="back" guides />
+          </div>
+        </div>
+      </div>
+    </div>
+  ),
   'hint-card': () => (
     <Specimen>
       <HintCard

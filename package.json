@@ -1,7 +1,7 @@
 {
   "name": "refusal-dice",
   "description": "Learn Refusal Dice and master the odds behind every call, bark and refusal",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "author": "Jesse Bilsten <jesse@bilsten.net>",
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
@@ -18,6 +18,7 @@
     "gatsby-plugin-manifest": "^5.15.0",
     "gatsby-source-filesystem": "^5.15.0",
     "lucide-react": "^0.563.0",
+    "qrcode": "^1.5.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-helmet": "^6.1.0",
