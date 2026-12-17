@@ -4,7 +4,7 @@ import { NAV_GROUPS, SITE_NAV } from '../nav-items'
 
 /** The foot of every page: the whole site map, in the navigation's groups, then the credit */
 const Footer = () => (
-  <footer className="mt-24 border-t border-border bg-muted/30">
+  <footer className="mt-24 print:hidden border-t border-border bg-muted/30">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <nav
         aria-label="Site map"

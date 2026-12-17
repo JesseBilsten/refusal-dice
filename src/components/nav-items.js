@@ -31,6 +31,7 @@ export const NAV_GROUPS = [
 /** About the site: in the footer only */
 export const SITE_NAV = [
   { to: '/changelog', label: 'What’s new' },
+  { to: '/print/cards', label: 'Printable card' },
   { to: '/report', label: 'Report a problem' },
   { to: '/design', label: 'Design system' },
 ]

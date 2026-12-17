@@ -4,6 +4,20 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.17.0
+
+- **Approved and in use (2026-12-17):** the trainer stats, the printed
+  reference card and accepting without the game.
+  - **Trainer:** your stats sit under the trainer and update with each
+    pick; a weak spot's Practise button switches the trainer to that kind
+    of decision and scrolls back up to it.
+  - **`/print/cards`:** the card at actual size, how to print it, and a
+    Print button that prints a sheet of fronts and a sheet of backs, edge
+    to edge, with crop marks. Linked from the footer ("Printable card").
+    The site header and footer no longer print on any page.
+  - **Kicker game pages:** the "Accepting without the game" section,
+    before the comeback.
+
 ## 1.16.0
 
 - **A printed reference card (proposed, `/design/reference-card/`).** A
