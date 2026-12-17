@@ -4,6 +4,15 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.23.0
+
+- **Play: your game, reviewed.** When a game ends, the review appears
+  under the table: each of your decisions played out by solid bots from
+  where you stood, how often your pick was best or close, the pencils the
+  others gave away, your weakest kind of decision, your three costliest
+  picks with every option's odds, and a link to practise that kind in the
+  trainer. Approved tentatively (2026-12-17); real games will tell.
+
 ## 1.22.1
 
 - **Dependencies:** `npm audit fix` (no breaking changes): 122 advisories
