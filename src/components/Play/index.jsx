@@ -41,6 +41,7 @@ import Setup from './Setup'
 import { clearGame, loadGame, saveGame, savedSummary } from './saved-game'
 import { SpeedPicker, Transport } from './TableControls'
 import { hintStats } from './hint-stats'
+import { record } from './review-model'
 import { useHouseRules } from '../Settings/house-rules'
 import { useSimulation } from '../Odds/use-simulation'
 import { fmtNet } from '../Odds/model'
@@ -255,6 +256,7 @@ export default function Play({ intro }) {
   /** Seat a game: a new one, or a saved one picked up where it was */
   const seat = (g, { hardMode, dealtAlready, at = 0, last = null, rolled = 0 }) => {
     gameRef.current = g
+    decisionsRef.current = []
     setRollIds(Object.fromEntries(g.seats.map((s) => [s.id, ZERO.map(() => 1)])))
     setGame(g)
     setHard(hardMode)
@@ -299,6 +301,8 @@ export default function Play({ intro }) {
 
   const gameRef = useRef(game)
   gameRef.current = game
+  // Your moves this game, for the post-game review (review-model.ts); a new or resumed game starts afresh
+  const decisionsRef = useRef([])
 
   const act = useCallback(
     (action) => {
@@ -311,6 +315,7 @@ export default function Play({ intro }) {
         return
       }
       setError(null)
+      decisionsRef.current = record(decisionsRef.current, g, action)
       // Your selection is spent once you act (Tres Away keeps it your turn across put-out and roll)
       if (action.player === YOU) setKeep(next.phase.kind === 'tresAway' ? [] : startingKeep(next))
       const rolled = rolledPositions(next.log.slice(g.log.length))
