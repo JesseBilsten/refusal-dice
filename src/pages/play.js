@@ -3,6 +3,7 @@ import { Link } from 'gatsby'
 import Layout from '../components/layout'
 import Page, { PageHeader } from '../components/Page'
 import Play from '../components/Play'
+import Seo from '../lib/seo'
 
 const PlayPage = () => (
   <Layout>
@@ -26,6 +27,14 @@ const PlayPage = () => (
       />
     </Page>
   </Layout>
+)
+
+export const Head = ({ location }) => (
+  <Seo
+    title="Play"
+    description="Play full games of Refusal against 1–7 solid bots in your browser: call, refuse, roll and keep, with hints that show your chance of the pencil."
+    path={location.pathname}
+  />
 )
 
 export default PlayPage

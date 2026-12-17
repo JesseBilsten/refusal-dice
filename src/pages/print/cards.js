@@ -4,6 +4,7 @@ import Layout from '../../components/layout'
 import Page, { PageHeader, Panel } from '../../components/Page'
 import ReferenceCard, { CardSheet } from '../../components/Print/ReferenceCard'
 import { Button } from '../../components/ui/button'
+import Seo from '../../lib/seo'
 
 const STEPS = [
   'Load a sheet of 10-up business cards (3.5 × 2 in, like Avery 8371), or plain card stock to cut by hand.',
@@ -50,6 +51,14 @@ const PrintCardsPage = () => (
       <CardSheet side="back" marks />
     </div>
   </Layout>
+)
+
+export const Head = ({ location }) => (
+  <Seo
+    title="Printable reference card"
+    description="A business card for the table: how a round of Refusal goes on the front, every game and its kicker on the back. Prints ten to a sheet."
+    path={location.pathname}
+  />
 )
 
 export default PrintCardsPage

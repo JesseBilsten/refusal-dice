@@ -3,6 +3,7 @@ import Layout from '../components/layout'
 import Page, { PageHeader, Panel, TextLink } from '../components/Page'
 import { Input } from '../components/ui/input'
 import GameLink from '../components/GameLink'
+import Seo from '../lib/seo'
 
 const GLOSSARY_TERMS = [
   {
@@ -592,5 +593,13 @@ const GlossaryPage = () => {
     </Layout>
   )
 }
+
+export const Head = ({ location }) => (
+  <Seo
+    title="Glossary"
+    description="Every Refusal term in one place: the Hammer, kicker, pencil, bark, piddle, parity, refusals, all day and more."
+    path={location.pathname}
+  />
+)
 
 export default GlossaryPage

@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { navigate } from 'gatsby'
+import Seo from '../lib/seo'
 
 /** Game odds now live in the Odds Lab ("Every game's odds" tab) */
 const OddsRedirect = () => {
@@ -9,5 +10,14 @@ const OddsRedirect = () => {
   }, [])
   return null
 }
+
+export const Head = ({ location }) => (
+  <Seo
+    title="Odds Lab"
+    description="Moved to the Odds Lab."
+    path={location.pathname}
+    noindex
+  />
+)
 
 export default OddsRedirect

@@ -5,6 +5,7 @@ import { Hand } from '../components/Dice'
 import GameLink from '../components/GameLink'
 import SeatRing from '../components/Table/SeatRing'
 import { Disclosure } from '../components/Odds'
+import Seo from '../lib/seo'
 
 /** Where the refusals sit: the Hammer, then each seat to their left */
 const REFUSAL_SEATS = [{ text: '🔨' }, { text: '1st' }, { text: '2nd' }, { text: '' }]
@@ -246,6 +247,14 @@ const RulesPage = () => (
       <NextStep to="/games" title="Meet the ten games" text="What makes each one, what it looks like, and its quirks." />
     </Page>
   </Layout>
+)
+
+export const Head = ({ location }) => (
+  <Seo
+    title="Rules"
+    description="How to play Refusal: 2–8 players, five dice each. The piddle, the Hammer’s call, refusals and the second call, rolling and keeping, ties, pencils and parity."
+    path={location.pathname}
+  />
 )
 
 export default RulesPage

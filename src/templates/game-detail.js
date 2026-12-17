@@ -15,11 +15,12 @@ import { buttonVariants } from '../components/ui/button'
 import VariantSelector from '../components/VariantSelector'
 import { ArrowRight } from 'lucide-react'
 import { analyzeRoll, isCompetitiveSpecialtyHand } from '../lib/game-validation'
-import { GAMES_MAP, isSpecialtyGame } from '../lib/games-config'
+import { GAMES_MAP, getGameFullName, isSpecialtyGame } from '../lib/games-config'
 import SecondCallDistribution from '../components/SecondCallDistribution'
 import rollGameMatrix from '../data/roll-game-matrix.json'
 import { PairedGames, SampleRolls, StrengthChart } from '../components/GameDetail'
 import AcceptWithoutGame from '../components/GameDetail/AcceptWithout'
+import Seo from '../lib/seo'
 
 /* ────────────────────────────────────────────────────────────── */
 /*  Game metadata — enriches shared GAMES_MAP with page content  */
@@ -360,6 +361,24 @@ const GameDetailTemplate = ({ pageContext }) => {
         )}
       </Page>
     </Layout>
+  )
+}
+
+export const Head = ({ pageContext, location }) => {
+  const { gameId } = pageContext
+  const content = GAME_CONTENT[gameId]
+  const name = getGameFullName(gameId)
+  const about =
+    gameId === 'barking'
+      ? ' When it pays to bark, and what it costs.'
+      : ' The odds of making it, what to keep, and when to call it.'
+  return (
+    <Seo
+      title={content ? name : 'Game not found'}
+      description={content ? content.description + about : undefined}
+      path={location.pathname}
+      noindex={!content}
+    />
   )
 }
 
