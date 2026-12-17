@@ -4,6 +4,17 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.19.0
+
+- **Strategy Assistant: any table, 2–8 players.** Pick how many are
+  playing; the Hammer's calls, the bark and both refusals are simulated at
+  that table size. At 2 players there's only one refusal, and refusing
+  goes straight to the second call.
+- Fixed: the game the Hammer called never showed as picked. The seat, call
+  and High/Low pickers are now radio groups (`ChoiceGroup`), so screen
+  readers say which one is chosen.
+- Copy: "an 8-player table", not "a 8-player table".
+
 ## 1.18.0
 
 - **Titles, descriptions and share previews on every page.** The site set

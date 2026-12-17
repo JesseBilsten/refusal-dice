@@ -44,7 +44,7 @@ export default function HammerDecision({ calls, bark, dice, players, samples, to
       )}
       <OddsDecision outcome="take the pencil" options={options} tieMargin={view.tieMargin} />
       <p className="text-xs text-muted-foreground">
-        Simulated: {samples.toLocaleString()} rounds per call at a {players}-player table, played out by the game
+        Simulated: {samples.toLocaleString()} rounds per call at {players === 8 ? 'an' : 'a'} {players}-player table, played out by the game
         engine with solid bot players (including you, after this decision). Other players' dice are random. Bots are
         heuristic, so these are odds against good, not perfect, play. A bark's odds come from{' '}
         {bark.samples.toLocaleString()} rounds after a bark; the bots never bark back.

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Layout from '../components/layout'
 import Page, {
-  Chip,
+  ChoiceGroup,
   NextStep,
   PageHeader,
   PageTabs,
@@ -23,8 +23,8 @@ const TABS = [
   { id: 'second', label: 'Predict the second call' },
 ]
 
-/** Players at the table (the assistant is fixed at 3 for now) */
-const PLAYERS = 3
+/** Table sizes the assistant covers (2–8, like the game) */
+const TABLE_SIZES = [2, 3, 4, 5, 6, 7, 8]
 /** Rounds simulated per call; the Hammer's estimate shows as it goes */
 const HAMMER_SAMPLES = 2000
 const REFUSAL_SAMPLES = 800
@@ -43,9 +43,20 @@ const POSITION_TIPS = {
     <>
       <p className="font-medium text-sm">You're First Refusal</p>
       <p className="text-xs text-muted-foreground">
-        The Hammer has called a game. Select it below, and we'll simulate your
+        The Hammer has called a game. Pick it below, and we'll simulate your
         chance of the pencil if you <strong>accept</strong> or
         <strong> refuse</strong>. You keep your dice either way.
+      </p>
+    </>
+  ),
+  // At 2 players there's only a 1st refusal, and a refusal goes straight to the second call
+  'heads-up': (
+    <>
+      <p className="font-medium text-sm">You're the only refusal</p>
+      <p className="text-xs text-muted-foreground">
+        With 2 players there's no 2nd refusal: if you refuse, the Hammer
+        <em> must</em> make a second call, a different game, and you both play
+        it. Pick the call below, and we'll simulate both choices.
       </p>
     </>
   ),
@@ -75,6 +86,12 @@ const StrategyAssistantPage = () => {
 
   const [diceValues, setDiceValues] = useState(['', '', '', '', ''])
   const [position, setPosition] = useState('hammer')
+  const [players, setPlayers] = useState(3)
+  /** A 2-player table has no 2nd refusal */
+  const chooseTable = (n) => {
+    setPlayers(n)
+    if (n < 3 && position === 'second-refusal') setPosition('first-refusal')
+  }
   const [game, setGame] = useState(null)
   const [variant, setVariant] = useState(null)
 
@@ -103,7 +120,7 @@ const StrategyAssistantPage = () => {
     : position === 'hammer'
       ? {
           kind: 'hammer',
-          options: { dice: roll, players: PLAYERS, samples: HAMMER_SAMPLES },
+          options: { dice: roll, players, samples: HAMMER_SAMPLES },
         }
       : call
         ? {
@@ -112,7 +129,7 @@ const StrategyAssistantPage = () => {
               dice: roll,
               call,
               position: position === 'first-refusal' ? 1 : 2,
-              players: PLAYERS,
+              players,
               samples: REFUSAL_SAMPLES,
             },
           }
@@ -121,7 +138,7 @@ const StrategyAssistantPage = () => {
   const [houseRules] = useHouseRules()
 
   // Barking doesn't depend on your dice, only the table (seat-odds.ts)
-  const barkPencil = barkOdds(PLAYERS, houseRules)
+  const barkPencil = barkOdds(players, houseRules)
   const bark = {
     pencil: barkPencil,
     error: Math.sqrt((barkPencil * (1 - barkPencil)) / SEAT_ODDS_SAMPLES),
@@ -133,7 +150,7 @@ const StrategyAssistantPage = () => {
       <Page width="tool">
         <PageHeader
           title="Strategy Assistant"
-          description="Enter your roll and your seat to see what to call, or whether to accept or refuse."
+          description="Enter your roll, your seat and how many are playing to see what to call, or whether to accept or refuse."
         />
         {tab && (
           <PageTabs
@@ -162,69 +179,55 @@ const StrategyAssistantPage = () => {
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <div className="text-sm font-semibold">Your seat</div>
-                    <div
-                      className="flex flex-wrap gap-1.5"
-                      role="group"
-                      aria-label="Your seat"
-                    >
-                      {[
-                        ['hammer', '🔨 Hammer'],
-                        ['first-refusal', '1st refusal'],
-                        ['second-refusal', '2nd refusal'],
-                      ].map(([id, text]) => (
-                        <Chip
-                          key={id}
-                          active={position === id}
-                          onClick={() => setPosition(id)}
-                        >
-                          {text}
-                        </Chip>
-                      ))}
-                    </div>
-                  </div>
+                  <ChoiceGroup
+                    label="Players at the table"
+                    value={players}
+                    onChange={chooseTable}
+                    options={TABLE_SIZES.map((n) => ({ value: n, label: n }))}
+                  />
+
+                  <ChoiceGroup
+                    label="Your seat"
+                    value={position}
+                    onChange={setPosition}
+                    options={[
+                      { value: 'hammer', label: '🔨 Hammer' },
+                      { value: 'first-refusal', label: '1st refusal' },
+                      ...(players >= 3
+                        ? [{ value: 'second-refusal', label: '2nd refusal' }]
+                        : []),
+                    ]}
+                  />
 
                   {position !== 'hammer' && (
                     <div className="space-y-2">
-                      <div className="text-sm font-semibold">
-                        The Hammer called
-                      </div>
-                      <div
-                        className="flex flex-wrap gap-1.5"
-                        role="group"
-                        aria-label="Game called"
-                      >
-                        {GAMES.filter((game) => game.id !== 'barking').map(
-                          (game) => (
-                            <Chip
-                              key={game.id}
-                              active={game === game.id}
-                              onClick={() => chooseGame(game.id)}
-                            >
-                              <span aria-hidden>{game.emoji}</span> {game.name}
-                            </Chip>
-                          )
+                      <ChoiceGroup
+                        label="The Hammer called"
+                        value={game}
+                        onChange={chooseGame}
+                        options={GAMES.filter((g) => g.id !== 'barking').map(
+                          (g) => ({
+                            value: g.id,
+                            label: (
+                              <>
+                                <span aria-hidden>{g.emoji}</span> {g.name}
+                              </>
+                            ),
+                          })
                         )}
-                      </div>
-                      {game &&
-                        GAMES.find((g) => g.id === game)?.hasVariants && (
-                          <div
-                            className="flex gap-1.5"
-                            role="group"
-                            aria-label="Variant called"
-                          >
-                            {['high', 'low'].map((v) => (
-                              <Chip
-                                key={v}
-                                active={variant === v}
-                                onClick={() => setVariant(v)}
-                              >
-                                {v === 'high' ? 'High' : 'Low'}
-                              </Chip>
-                            ))}
-                          </div>
-                        )}
+                      />
+                      {hasVariants && (
+                        <ChoiceGroup
+                          label="High or Low"
+                          hideLabel
+                          value={variant}
+                          onChange={setVariant}
+                          options={[
+                            { value: 'high', label: 'High' },
+                            { value: 'low', label: 'Low' },
+                          ]}
+                        />
+                      )}
                     </div>
                   )}
 
@@ -246,7 +249,11 @@ const StrategyAssistantPage = () => {
                 </div>
 
                 <div className="space-y-1 rounded-lg bg-background/70 p-4 text-sm">
-                  {POSITION_TIPS[position]}
+                  {POSITION_TIPS[
+                    position === 'first-refusal' && players < 3
+                      ? 'heads-up'
+                      : position
+                  ]}
                 </div>
               </div>
             </Panel>
@@ -260,7 +267,7 @@ const StrategyAssistantPage = () => {
                         calls={sim.result}
                         bark={bark}
                         dice={roll}
-                        players={PLAYERS}
+                        players={players}
                         samples={sim.samples}
                         total={HAMMER_SAMPLES}
                         running={sim.running}
@@ -275,7 +282,9 @@ const StrategyAssistantPage = () => {
                   <Panel
                     title={
                       position === 'first-refusal'
-                        ? 'You’re the 1st refusal'
+                        ? players < 3
+                          ? 'You’re the only refusal'
+                          : 'You’re the 1st refusal'
                         : 'You’re the 2nd refusal'
                     }
                   >
@@ -285,7 +294,7 @@ const StrategyAssistantPage = () => {
                         dice={roll}
                         call={call}
                         position={position === 'first-refusal' ? 1 : 2}
-                        players={PLAYERS}
+                        players={players}
                       />
                     ) : (
                       <p className="text-sm text-muted-foreground">
@@ -311,7 +320,7 @@ const StrategyAssistantPage = () => {
 export const Head = ({ location }) => (
   <Seo
     title="Strategy Assistant"
-    description="Enter your roll and your seat to see what to call as the Hammer, whether to accept or refuse, and what the second call will be, with odds played out by bots."
+    description="Enter your roll, your seat and the table size (2–8 players) to see what to call as the Hammer, whether to accept or refuse, and what the second call will be."
     path={location.pathname}
   />
 )
