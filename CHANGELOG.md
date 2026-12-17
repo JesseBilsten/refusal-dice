@@ -4,6 +4,15 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.24.0
+
+- **Analytics, free and cookieless.** Umami Cloud's free tier counts visits
+  on refusaldice.com (not dev servers or deploy previews), plus four events:
+  a finished `/learn` lesson, a trainer pick (its kind and verdict), a
+  finished game in Play (table size, bot level, won or not) and a printed
+  card sheet. No cookies and nothing personal, so no consent banner; the
+  footer says what's counted. `src/lib/analytics.js` has `track()`.
+
 ## 1.23.0
 
 - **Play: your game, reviewed.** When a game ends, the review appears

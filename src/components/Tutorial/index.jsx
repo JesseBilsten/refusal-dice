@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { track } from '../../lib/analytics'
 import { Link } from 'gatsby'
 import {
   applyAction,
@@ -91,6 +92,10 @@ function describeHand(dice) {
 const Tutorial = () => {
   const [game, setGame] = useState(newGame)
   const [step, setStep] = useState('welcome')
+  // Count a finished lesson (the analytics' one question for /learn: do people get to the end?)
+  useEffect(() => {
+    if (step === 'done') track('tutorial-finished')
+  }, [step])
   const [rollIds, setRollIds] = useState({
     you: [0, 0, 0, 0, 0],
     ava: [0, 0, 0, 0, 0],

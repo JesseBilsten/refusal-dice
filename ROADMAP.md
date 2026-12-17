@@ -179,7 +179,7 @@ Build it once and every later phase gets cheaper.
 
 - Installable app (PWA) with offline support for Learn/Practice/Analyze.
 - Accessibility pass (WCAG 2.1 AA): keyboard play, screen-reader dice announcements, color-independent indicators.
-- Privacy-friendly analytics to track time-to-first-round and trainer engagement. _Owner picked Netlify Analytics (2026-12-17): switched on in the Netlify dashboard, no code; page views only, so tutorial completion isn't measured._
+- Privacy-friendly analytics to track time-to-first-round and trainer engagement. _Umami Cloud's free tier (2026-12-17, 1.24.0): cookieless page views on the live domain, plus events for a finished lesson, trainer picks, finished games and printed cards (`src/lib/analytics.js`). Netlify Analytics was dropped as too expensive for the traffic. Time-to-first-round isn't measured yet._
 - Dependency hygiene: reduce the `npm audit` backlog; revisit Gatsby's long-term viability. _2026-12-17 (1.22.1): non-breaking fixes, 122 → 87 advisories, no criticals; the rest wait on Gatsby (or the Phase 4 framework decision)._
 
 ---
@@ -193,7 +193,8 @@ _None right now._
 | Date | Decision | Notes |
 |---|---|---|
 | 2026-12-17 | Owner approved `TrainerStats`, `ReferenceCard`, `AcceptWithoutGame`; `GameReview` tentatively | Registry `approved: '2026-12-17'`; GameReview may change with feedback from real games |
-| 2026-12-17 | Bots: Novice first, then Expert; analytics: Netlify Analytics | Novice shipped (1.21.0); a table-following Expert measured no stronger than Solid, not shipped |
+| 2026-12-17 | Analytics: Umami Cloud free tier, not Netlify Analytics (~$9/month) | Owner: "$9/mo seems pretty expensive for a site that may not be getting much traffic"; free first, pay if it proves worth it |
+| 2026-12-17 | Bots: Novice first, then Expert | Novice shipped (1.21.0); a table-following Expert measured no stronger than Solid, not shipped |
 | 2026-11-04 | A running total of winnings across games waits for accounts (no browser-only tally) | Owner: "wait for accounts". It becomes the fake internet points in Phase 4 |
 | 2026-11-04 | Pot: everyone antes $5 at the start (again at a buy-in parity) and the last player standing takes it; parity's rule is picked per game in Play's Set the table | docs/RULES.md §1, §5; engine `ante`/`pot`, 1.8.0. No running total across games yet |
 | 2026-11-04 | Barking is always allowed; no house rule for it | Owner: "I have no knowledge of any tables that ban barking." Dropped from docs/RULES.md §5, and the engine's unused `barking` switch removed |

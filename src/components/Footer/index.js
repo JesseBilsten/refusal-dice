@@ -39,7 +39,8 @@ const Footer = () => (
           >
             Jesse Bilsten
           </a>
-          .
+          . Visits are counted with Umami: no cookies and nothing that
+          identifies you, only which pages and tools get used.
         </p>
         <button
           type="button"

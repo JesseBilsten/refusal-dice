@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { track } from '../../lib/analytics'
 import { ArrowRight } from 'lucide-react'
 import { ChoiceGroup, Panel, Stat } from '../Page'
 import { Die, Hand } from '../Dice'
@@ -319,6 +320,7 @@ export default function Trainer({ className }) {
     if (!graded) return
     setTally((t) => addToTally(t, graded))
     setRecords(recordDecision(toRecord(situation, graded)))
+    track('trainer-pick', { kind: situation.kind, verdict: graded.verdict })
   }, [graded]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const next = () => {
