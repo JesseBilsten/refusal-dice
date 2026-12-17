@@ -180,7 +180,7 @@ Build it once and every later phase gets cheaper.
 - Installable app (PWA) with offline support for Learn/Practice/Analyze.
 - Accessibility pass (WCAG 2.1 AA): keyboard play, screen-reader dice announcements, color-independent indicators.
 - Privacy-friendly analytics to track time-to-first-round and trainer engagement. _Owner picked Netlify Analytics (2026-12-17): switched on in the Netlify dashboard, no code; page views only, so tutorial completion isn't measured._
-- Dependency hygiene: reduce the `npm audit` backlog; revisit Gatsby's long-term viability.
+- Dependency hygiene: reduce the `npm audit` backlog; revisit Gatsby's long-term viability. _2026-12-17 (1.22.1): non-breaking fixes, 122 → 87 advisories, no criticals; the rest wait on Gatsby (or the Phase 4 framework decision)._
 
 ---
 
