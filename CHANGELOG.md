@@ -4,6 +4,14 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.22.0
+
+- **Home: "What can my roll call?"** Enter five dice (or tap Roll) in the
+  home page's games section and see every game the roll plays, strongest
+  first (the call of each that loses least, High or Low, under your house
+  rules), each linking to its game page, and a link to the Games page with
+  the roll filled in. The home page's source is now Prettier-formatted.
+
 ## 1.21.0
 
 - **Novice bots.** Set the table has "The bots play: Novice or Solid".
