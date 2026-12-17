@@ -42,6 +42,7 @@ import { clearGame, loadGame, saveGame, savedSummary } from './saved-game'
 import { SpeedPicker, Transport } from './TableControls'
 import { hintStats } from './hint-stats'
 import { record } from './review-model'
+import GameReview from './GameReview'
 import { useHouseRules } from '../Settings/house-rules'
 import { useSimulation } from '../Odds/use-simulation'
 import { fmtNet } from '../Odds/model'
@@ -1295,6 +1296,9 @@ export default function Play({ intro }) {
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{others.map((s) => renderSeat(s, { compact: true }))}</div>
         </TableFelt>
       </div>
+
+      {/* After the game: each of your decisions, played out and graded */}
+      {phase.kind === 'gameOver' && <GameReview decisions={decisionsRef.current} />}
 
       {/* Phones and tablets: the order of play and the round's story under the table */}
       <div className="grid gap-4 sm:grid-cols-2 lg:hidden">
