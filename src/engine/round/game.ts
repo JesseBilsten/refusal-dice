@@ -95,7 +95,11 @@ export type Phase =
       hands: Record<PlayerId, TresHand>
       turn: PlayerId
     }
-  /** Boss: `bossDice` are the dice that made the Boss's hand; `hidden` the dice the Boss re-rolled in secret; `waiting` who still gets a last roll */
+  /**
+   * Boss: `bossDice` are the dice that made the Boss's hand; `bossRoll` the Boss's roll as everyone saw it, before the
+   * secret roll (missing in games saved before 1.13.0); `hidden` the dice the Boss re-rolled in secret; `waiting` who
+   * still gets a last roll
+   */
   | {
       kind: 'boss'
       call: Call
@@ -104,6 +108,7 @@ export type Phase =
       boss: PlayerId
       stage: BossStage
       bossDice: number[]
+      bossRoll?: Dice
       hidden: number[]
       waiting: PlayerId[]
     }
@@ -355,6 +360,7 @@ function enterPlay(state: GameState, call: Call, cycle: number, players: PlayerI
           boss,
           stage: 'bossRoll',
           bossDice: bossHand(state.dice[boss]).handDice,
+          bossRoll: [...state.dice[boss]],
           hidden: [],
           waiting: [],
         },
