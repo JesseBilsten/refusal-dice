@@ -53,7 +53,7 @@ export default function RefusalDecision({
     <div className="space-y-4">
       <p>
         The Hammer called <strong>{callName}</strong>, and you're the{' '}
-        {position === 1 ? '1st' : '2nd'} refusal.{' '}
+        {players < 3 ? 'only' : position === 1 ? '1st' : '2nd'} refusal.{' '}
         {view.nextCanAccept
           ? 'If you refuse, the 2nd refusal decides next.'
           : 'If you refuse, the Hammer makes a second call.'}
@@ -155,7 +155,7 @@ export default function RefusalDecision({
               : []),
             {
               q: "What's an average chance?",
-              a: `At a ${players}-player table, an average player takes the pencil 1 time in ${players} (${fmtPct(1 / players)}).`,
+              a: `At ${players === 8 ? 'an' : 'a'} ${players}-player table, an average player takes the pencil 1 time in ${players} (${fmtPct(1 / players)}).`,
             },
             {
               q: 'How sure are these numbers?',
@@ -166,7 +166,7 @@ export default function RefusalDecision({
       </Disclosure>
 
       <p className="text-xs text-muted-foreground">
-        Simulated: {samples.toLocaleString()} rounds at a {players}-player table
+        Simulated: {samples.toLocaleString()} rounds at {players === 8 ? 'an' : 'a'} {players}-player table
         against solid bot players, not perfect ones. Other players' dice are
         random, with the Hammer's drawn to fit their call.
       </p>
