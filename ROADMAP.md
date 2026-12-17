@@ -145,7 +145,7 @@ Build it once and every later phase gets cheaper.
    - **Then re-run the strategy findings** against the better bots: bark vs. call (today: never bark; a bark gives 41.5% at 3 players vs. 33.9% for the weakest hand's best call), decoy calls (12445: 10-4 Low, refused 45%, then 10-3 Low; if always accepted as a bluff it's 33.8%; 10-3 Low first, if always refused, means a 10-4 Low second call at ~32–34%: an even share whichever way the table reads it), and the owner's Tres Away rules of thumb (total under 6: ~10% to lose; one 3: 29.5%; a 1 and no 3: 38.2%). Owner request, 2026-10-16. Rewrite the bark copy (glossary, Rules, Barking page) once the results hold.
 
    Bots see only their own dice (the engine enforces information hiding through per-player views).
-3. **Post-game review.** Annotate each human decision, highlight the costliest mistakes, and deep-link into the Phase 2 trainer for that situation.
+3. 🟡 _Built 2026-12-17 (1.20.0, `Play/GameReview.jsx`, `Play/review-model.ts`): proposed at `/design/game-review/`; Play records your moves, and the review goes under the game-over message once approved. Links into the trainer by kind (`?focus=`), not the exact situation._ **Post-game review.** Annotate each human decision, highlight the costliest mistakes, and deep-link into the Phase 2 trainer for that situation.
 4. ✅ _Done 2026-11-04 (1.9.0, `Play/saved-game.ts`): an unfinished game is saved after every move and offered at Set the table._ Works signed-out; games saved in `localStorage`.
 
 ## Phase 4 — Online async multiplayer with email turn alerts

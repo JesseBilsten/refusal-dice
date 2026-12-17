@@ -4,6 +4,23 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.20.0
+
+- **Post-game review (proposed, `/design/game-review/`).** After a game in
+  Play, each of your decisions is played out by solid bots from where you
+  stood (500 rounds per option, 1,000 for refusals, one decision at a
+  time in a worker) and graded the trainer's way: how often your pick was
+  best or too close to call, the chance of the pencil the others gave
+  away, your weakest kind of decision, your three costliest picks with
+  every option's odds, and a link to practise that kind in the trainer.
+  Play now records your moves for it (in memory; a resumed game starts
+  afresh); the review goes under the game-over message once approved.
+- **Trainer links by kind:** `/trainer/?focus=refusal` (or `call`,
+  `order`, `roll`) opens the trainer on that kind of decision.
+- Under the hood: `situationAt` and `pickedOption` (trainer-model.ts) turn
+  any moment where it's your move into a trainer situation and find your
+  pick among its options (keeps match by dice values).
+
 ## 1.19.0
 
 - **Strategy Assistant: any table, 2–8 players.** Pick how many are

@@ -839,6 +839,15 @@ const DOCS = [
     { status: A, proposed: '2026-12-11', approved: '2026-12-17', liveAt: '/trainer' }
   ),
   pat(
+    'game-review',
+    'GameReview',
+    'Play',
+    'components/Play/GameReview.jsx',
+    ['GameReview'],
+    'After a game in Play: each of your decisions (`Play/review-model.ts`), played out by solid bots from where you stood, one at a time in a worker (500 rounds per option, 1,000 for refusals). How often your pick was best or too close to call, the chance of the pencil your other picks gave away, your weakest kind of decision, your three costliest picks with every option’s odds and a link to practise that kind in the trainer (`/trainer/?focus=…`), and every decision in a table. Play records your moves already; the review goes under the game-over message once approved. The example plays a seeded game where you slip every third decision.',
+    { status: P, proposed: '2026-12-17' }
+  ),
+  pat(
     'accept-without',
     'AcceptWithoutGame',
     'Games',

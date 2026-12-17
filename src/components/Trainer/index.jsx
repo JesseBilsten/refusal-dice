@@ -15,11 +15,11 @@ import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { useSimulation } from '../Odds/use-simulation'
 import { useHouseRules } from '../Settings/house-rules'
-import { formatCallLabel, GAMES_MAP } from '../../lib/games-config'
+import { formatCallLabel } from '../../lib/games-config'
 import { cn } from '../../lib/utils'
 import { standings, viewFor } from '../../engine'
 import { acceptOddsFor, acceptOddsOf, callLoss } from '../../strategy'
-import { YOU, bossHandName, handText } from '../Play/play-model'
+import { YOU, bossHandName } from '../Play/play-model'
 import {
   FOCUSES,
   addToTally,
@@ -35,6 +35,7 @@ import {
   tableSize,
 } from './trainer-model'
 import TrainerStats from './TrainerStats'
+import { namesFor } from './names'
 import { clearStats, loadStats, recordDecision, toRecord } from './trainer-stats'
 
 /**
@@ -68,20 +69,6 @@ const points = (p) => {
 const netPencils = (v) => {
   const n = Math.max(1, Math.round(v * 100))
   return `${n} net ${n === 1 ? 'pencil' : 'pencils'}`
-}
-
-const gameName = (call) => GAMES_MAP[call.game]?.name || call.game
-
-/** Names for hint-stats and the situation line, for this game state */
-function namesFor(state) {
-  const seatName = Object.fromEntries(state.seats.map((s) => [s.id, s.name]))
-  const call = 'call' in state.phase ? state.phase.call : null
-  return {
-    call: formatCallLabel,
-    player: (id) => seatName[id] || id,
-    hand: (dice, kept = []) =>
-      call ? handText(dice, call, kept, gameName) : dice.join('-'),
-  }
 }
 
 const cap = (t) => `${t.charAt(0).toUpperCase()}${t.slice(1)}`
@@ -167,19 +154,25 @@ export default function Trainer({ className }) {
   useEffect(() => setRecords(loadStats()), [])
 
   // The first situation, after mount (the server render stays empty): the one
-  // a link names (?s=CODE), or a random one
+  // a link names (?s=CODE), or a random one, of the kind a link asks for (?focus=refusal)
   useEffect(() => {
     let linked = null
+    let asked = null
     try {
-      const code = new URLSearchParams(window.location.search).get('s')
+      const params = new URLSearchParams(window.location.search)
+      const code = params.get('s')
       linked = code && parseSituationCode(code)
+      asked = FOCUSES.find((f) => f.id === params.get('focus'))?.id
     } catch (e) {
       linked = null
     }
     if (linked) {
       setFocus(linked.focus)
       setSeed(linked.seed)
-    } else setSeed(Math.floor(Math.random() * 2 ** 31))
+    } else {
+      if (asked) setFocus(asked)
+      setSeed(Math.floor(Math.random() * 2 ** 31))
+    }
   }, [])
 
   const code =

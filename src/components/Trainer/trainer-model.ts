@@ -290,27 +290,68 @@ export function drawSituation(
         (focus === 'all' || focus === kind) &&
         r() < stopAt
       ) {
-        const solid = botActionFor(state, YOU)
-        const names = namesOf(state)
-        const stats = hintStats(state, YOU, solid, names)
-        const options = stats && optionsFor(stats, state, names)
-        const id = stats && options && solidId(stats, kind, solid)
-        if (stats && options && id && options.some((o) => o.id === id)) {
-          return {
-            seed,
-            kind,
-            state,
-            options,
-            solid: id,
-            stats,
-            measure: isBossChoice(state) ? 'net' : 'pencil',
-          }
-        }
+        const found = situationAt(state, namesOf(state), seed)
+        if (found) return found
       }
       state = applyAction(state, next)
     }
   }
   throw new Error(`No ${focus} situation found from seed ${seed}`)
+}
+
+/**
+ * The situation at any moment where it's your move (a game in Play, or
+ * one the trainer drew): its options, the solid player's pick and the
+ * hint's stats. Null when it isn't a decision with a real choice.
+ */
+export function situationAt(
+  state: GameState,
+  names: HintNames,
+  seed = 0
+): Situation | null {
+  const kind = kindOf(state)
+  if (!kind) return null
+  const solid = botActionFor(state, YOU)
+  const stats = hintStats(state, YOU, solid, names)
+  const options = stats && optionsFor(stats, state, names)
+  const id = stats && options && solidId(stats, kind, solid)
+  if (!stats || !options || !id || !options.some((o) => o.id === id))
+    return null
+  return {
+    seed,
+    kind,
+    state,
+    options,
+    solid: id,
+    stats,
+    measure: isBossChoice(state) ? 'net' : 'pencil',
+  }
+}
+
+/**
+ * Which of a situation's options an action is (what you did in Play).
+ * Keeps and put-outs match by the dice values, not their positions:
+ * keeping either of two 6s is the same choice.
+ */
+export function pickedOption(s: Situation, action: Action): string | null {
+  if (s.kind === 'refusal')
+    return action.type === 'accept' || action.type === 'refuse'
+      ? action.type
+      : null
+  const dice = s.state.dice[YOU]
+  const key = (a: Action) => {
+    if (a.type === 'call') return `call:${a.call.game}:${a.call.variant ?? ''}`
+    const at =
+      a.type === 'reroll' ? a.keep : a.type === 'putOut' ? a.dice : null
+    if (at)
+      return `${a.type}:${at
+        .map((i) => dice[i])
+        .sort((x, y) => x - y)
+        .join('')}`
+    return a.type
+  }
+  const k = key(action)
+  return s.options.find((o) => o.actions && key(o.actions[0]) === k)?.id ?? null
 }
 
 /** A refusal's seat ("1st refusal") and who called what, for the situation line */

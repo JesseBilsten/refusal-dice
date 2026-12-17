@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Lightbulb } from 'lucide-react'
 import {
   Chip,
@@ -108,6 +108,9 @@ import {
   TableRow,
 } from '../components/ui/table'
 import { PRESETS } from '../lib/roll-query'
+import GameReview from '../components/Play/GameReview'
+import { sampleDecisions } from '../components/Play/review-model'
+import { namesFor } from '../components/Trainer/names'
 import { seatOdds } from '../strategy'
 import { Code, Specimen } from './DocKit'
 
@@ -131,6 +134,12 @@ const SAMPLE_STATS = Array.from({ length: 40 }, (_, i) => {
   const costly = early ? i % 2 === 0 : i % 9 === 0
   return { k: kind, g: game, v: costly ? 'c' : i % 3 ? 'b' : 't', c: costly ? 0.06 : 0 }
 })
+
+// A seeded 3-player game where you slip on every third decision (computed on first view)
+function GameReviewExample() {
+  const decisions = useMemo(() => sampleDecisions(5, 2, 3, namesFor), [])
+  return <GameReview decisions={decisions} />
+}
 
 function TrainerStatsExample() {
   const [records, setRecords] = useState(SAMPLE_STATS)
@@ -1048,6 +1057,7 @@ export const EXAMPLES = {
   'accept-without': () => <AcceptWithoutGame gameId="ship-captain-crew" />,
   // Sample stats: 40 decisions, better lately, two weak spots
   'trainer-stats': () => <TrainerStatsExample />,
+  'game-review': () => <GameReviewExample />,
   // Actual size, then the two print sheets (scroll sideways on a phone)
   'reference-card': () => (
     <div className="space-y-6">
