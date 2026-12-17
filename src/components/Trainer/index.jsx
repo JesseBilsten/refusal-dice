@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { ChoiceGroup, Panel, Stat } from '../Page'
 import { Die, Hand } from '../Dice'
@@ -34,7 +34,8 @@ import {
   situationCode,
   tableSize,
 } from './trainer-model'
-import { recordDecision, toRecord } from './trainer-stats'
+import TrainerStats from './TrainerStats'
+import { clearStats, loadStats, recordDecision, toRecord } from './trainer-stats'
 
 /**
  * The decision trainer: a real moment from a game against solid bots, the
@@ -160,6 +161,10 @@ export default function Trainer({ className }) {
   const [tally, setTally] = useState(emptyTally)
 
   const [copied, setCopied] = useState(false)
+  // Your stats, kept in this browser (read after mount: the server render has none)
+  const [records, setRecords] = useState([])
+  const top = useRef(null)
+  useEffect(() => setRecords(loadStats()), [])
 
   // The first situation, after mount (the server render stays empty): the one
   // a link names (?s=CODE), or a random one
@@ -320,7 +325,7 @@ export default function Trainer({ className }) {
   useEffect(() => {
     if (!graded) return
     setTally((t) => addToTally(t, graded))
-    recordDecision(toRecord(situation, graded))
+    setRecords(recordDecision(toRecord(situation, graded)))
   }, [graded]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const next = () => {
@@ -330,6 +335,15 @@ export default function Trainer({ className }) {
   const changeFocus = (f) => {
     setFocus(f)
     setPicked(null)
+  }
+  // A weak spot's Practise button: switch to that kind and go back up to it
+  const drill = (kind) => {
+    changeFocus(kind)
+    top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const forget = () => {
+    clearStats()
+    setRecords([])
   }
 
   const about = FOCUSES.find((f) => f.id === focus).about
@@ -341,7 +355,7 @@ export default function Trainer({ className }) {
 
   return (
     <div className={cn('space-y-6', className)}>
-      <div className="space-y-2">
+      <div ref={top} className="scroll-mt-20 space-y-2">
         <ChoiceGroup
           label="Practise"
           value={focus}
@@ -601,6 +615,8 @@ export default function Trainer({ className }) {
           </Panel>
         )}
       </div>
+
+      <TrainerStats records={records} onDrill={drill} onClear={forget} />
     </div>
   )
 }

@@ -288,7 +288,11 @@
   }
   @media print {
     .card-sheet {
+      page: card-sheet;
       break-after: page;
+    }
+    .card-sheet:last-child {
+      break-after: auto;
     }
   }
 }
@@ -337,4 +341,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .story-pop, .story-fade, .story-pencil, .seat-said, .seat-said-fresh { animation: none; }
+}
+
+/* Card sheets print edge to edge on US Letter: their own margins hold the layout */
+@page card-sheet {
+  size: letter;
+  margin: 0;
 }

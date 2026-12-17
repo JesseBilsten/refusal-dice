@@ -19,6 +19,7 @@ import { GAMES_MAP, isSpecialtyGame } from '../lib/games-config'
 import SecondCallDistribution from '../components/SecondCallDistribution'
 import rollGameMatrix from '../data/roll-game-matrix.json'
 import { PairedGames, SampleRolls, StrengthChart } from '../components/GameDetail'
+import AcceptWithoutGame from '../components/GameDetail/AcceptWithout'
 
 /* ────────────────────────────────────────────────────────────── */
 /*  Game metadata — enriches shared GAMES_MAP with page content  */
@@ -288,6 +289,9 @@ const GameDetailTemplate = ({ pageContext }) => {
             {/* ─────────────────────────────────── */}
             {/*  Layer 3: Detailed Analysis          */}
             {/* ─────────────────────────────────── */}
+
+            {/* Refusing: is a partial match worth accepting? (kicker games, from accept-odds.ts) */}
+            {isKickerGame(gameId) && <AcceptWithoutGame gameId={gameId} className="mb-6" />}
 
             {/* The comeback: second calls, exact (shared with the Strategy Assistant) */}
             <div className="mb-6">
