@@ -230,6 +230,9 @@ export default function Play({ intro }) {
   const [error, setError] = useState(null)
   const [hints, setHints] = useState(true)
   const [hard, setHard] = useState(false)
+  // How well the bots play: 'novice' or 'solid' (your hints are always solid)
+  const [level, setLevel] = useState('solid')
+  const levelRef = useRef('solid')
   const [roundStart, setRoundStart] = useState(0)
   // The round before this one, [from, to) in the log, to look back at
   const [lastRound, setLastRound] = useState(null)
@@ -254,8 +257,10 @@ export default function Play({ intro }) {
   useEffect(() => setSaved(loadGame()), [])
 
   /** Seat a game: a new one, or a saved one picked up where it was */
-  const seat = (g, { hardMode, dealtAlready, at = 0, last = null, rolled = 0 }) => {
+  const seat = (g, { hardMode, botLevel = 'solid', dealtAlready, at = 0, last = null, rolled = 0 }) => {
     gameRef.current = g
+    levelRef.current = botLevel
+    setLevel(botLevel)
     decisionsRef.current = []
     setRollIds(Object.fromEntries(g.seats.map((s) => [s.id, ZERO.map(() => 1)])))
     setGame(g)
@@ -273,18 +278,19 @@ export default function Play({ intro }) {
   }
 
   // Parity is picked per game at the table (Setup); the rest come from your house rules
-  const start = (botCount, hardMode, parity) => {
+  const start = (botCount, hardMode, parity, botLevel) => {
     // A new game replaces the saved one
     clearGame()
     setSaved(null)
     const g = newTable(botCount, Math.floor(Math.random() * 2 ** 31), { ...tableRules, parity })
-    seat(g, { hardMode, dealtAlready: !g.log.some((e) => e.type === 'piddle') })
+    seat(g, { hardMode, botLevel, dealtAlready: !g.log.some((e) => e.type === 'piddle') })
   }
 
   const resume = () => {
     if (!saved) return
     seat(saved.game, {
       hardMode: saved.hard,
+      botLevel: saved.level,
       dealtAlready: true,
       at: saved.roundStart,
       last: saved.lastRound,
@@ -382,7 +388,7 @@ export default function Play({ intro }) {
   // Save after every move once the piddle has played out (even while the first deal waits
   // on you); a finished game clears the save
   useEffect(() => {
-    if (game && (dealt || piddleDone)) saveGame({ game, hard, roundStart, lastRound, rolledRound })
+    if (game && (dealt || piddleDone)) saveGame({ game, hard, level, roundStart, lastRound, rolledRound })
   }, [game, dealt, piddleDone, hard, roundStart, lastRound, rolledRound])
 
   const deal = useCallback(() => {
@@ -433,7 +439,7 @@ export default function Play({ intro }) {
       timers.current[id] = setTimeout(() => {
         delete timers.current[id]
         const g = gameRef.current
-        if (actors(g).includes(id)) act(botActionFor(g, id))
+        if (actors(g).includes(id)) act(botActionFor(g, id, levelRef.current))
       }, paceAfter(lastEvent, pace))
     })
     // `game`: every move re-arms, even one the log doesn't show (a Boss who skips the extra roll)
@@ -459,7 +465,7 @@ export default function Play({ intro }) {
     if (!id) return
     clearTimeout(timers.current[id])
     delete timers.current[id]
-    act(botActionFor(g, id))
+    act(botActionFor(g, id, levelRef.current))
   }
 
   // A fresh keep selection whenever your move begins

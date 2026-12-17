@@ -144,3 +144,13 @@ test('the resume prompt reads where the game stood', () => {
     )
   ).toEqual({ round: 7, pot: 20, players: 3, pencils: 2, out: false })
 })
+
+test('the bots’ level is saved; a save from before levels plays solid bots', () => {
+  const store = memory()
+  const g = advance(newTable(2, 7), 20)
+  const base = { game: g, hard: false, roundStart: 0, lastRound: null, rolledRound: g.round }
+  saveGame({ ...base, level: 'novice' }, store)
+  expect(loadGame(store)!.level).toBe('novice')
+  saveGame(base, store)
+  expect(loadGame(store)!.level).toBe('solid')
+})
