@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react'
 import { Link, navigate } from 'gatsby'
-import Helmet from 'react-helmet'
 import { Palette, X } from 'lucide-react'
 import Layout from '../components/layout'
 import { Container } from '../components/Page'
@@ -154,13 +153,6 @@ export default function DesignLayout({ current, children }) {
   const doc = DOCS.find((d) => d.id === current)
   return (
     <Layout>
-      <Helmet>
-        <title>
-          {doc ? `${doc.title} · Design system` : 'Design system'} · Refusal
-          Dice
-        </title>
-        <meta name="robots" content="noindex" />
-      </Helmet>
       <Container width="wide" className="py-8 sm:py-10">
         <div className="mb-6 lg:hidden">
           <JumpTo current={current} />

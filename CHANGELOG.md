@@ -4,6 +4,20 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.18.0
+
+- **Titles, descriptions and share previews on every page.** The site set
+  them with `react-helmet` without its Gatsby plugin, so they only
+  appeared after JavaScript ran: search engines and link previews saw no
+  title at all. Every page and template now exports a Gatsby `Head`
+  (`src/lib/seo.js`) with its own title, description, canonical link and
+  Open Graph and Twitter tags, and a share image (`static/og-image.png`,
+  1200 × 630). The design system, the 404 page and the old redirects are
+  marked `noindex`. A test checks every page has one.
+- **`/sitemap-index.xml` and `/robots.txt`** (`gatsby-plugin-sitemap`, MIT),
+  leaving out the design system, error pages and redirects.
+- `react-helmet` removed; `<html lang="en">` is set at build time.
+
 ## 1.17.0
 
 - **Approved and in use (2026-12-17):** the trainer stats, the printed

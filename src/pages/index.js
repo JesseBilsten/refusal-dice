@@ -7,6 +7,7 @@ import { buttonVariants } from '../components/ui/button'
 import RoundStory from '../components/Home/RoundStory'
 import { CALLABLE_GAMES, getGamePath } from '../lib/games-config'
 import { cn } from '../lib/utils'
+import Seo from '../lib/seo'
 
 /**
  * Home: the game in one animated round, then the path from first roll to
@@ -147,6 +148,13 @@ const IndexPage = () => (
       </ul>
     </Container>
   </Layout>
+)
+
+export const Head = ({ location }) => (
+  <Seo
+    description="Learn Refusal, the bar dice game, in a two-minute guided round, then get better at it: exact odds for every call, accept and refusal, a decision trainer, and full games against bots."
+    path={location.pathname}
+  />
 )
 
 export default IndexPage

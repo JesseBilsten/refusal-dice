@@ -15,6 +15,7 @@ import rollGameMatrix from '../data/roll-game-matrix.json'
 import { CALL_ODDS_PLAYERS, callLoss } from '../strategy'
 import { SPECIALTY_CALLS, specialtyCalls, worthCalling } from '../components/OddsLab/specialty-calls'
 import { useHouseRules } from '../components/Settings/house-rules'
+import Seo from '../lib/seo'
 
 /**
  * Every game in one place: what makes it, what it looks like, how often it
@@ -263,5 +264,13 @@ const GamesPage = () => {
     </Layout>
   )
 }
+
+export const Head = ({ location }) => (
+  <Seo
+    title="Games"
+    description="The ten games the Hammer can call in Refusal, from 10-2 to Boss: how each is made, its kicker, how often it comes up, and which games your roll plays."
+    path={location.pathname}
+  />
+)
 
 export default GamesPage

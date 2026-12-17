@@ -16,6 +16,7 @@ import RefusalDecision from '../components/RefusalDecision'
 import { SEAT_ODDS_SAMPLES, barkOdds } from '../strategy'
 import { useHouseRules } from '../components/Settings/house-rules'
 import { GAMES } from '../lib/games-config'
+import Seo from '../lib/seo'
 
 const TABS = [
   { id: 'roll', label: 'Your roll' },
@@ -306,5 +307,13 @@ const StrategyAssistantPage = () => {
     </Layout>
   )
 }
+
+export const Head = ({ location }) => (
+  <Seo
+    title="Strategy Assistant"
+    description="Enter your roll and your seat to see what to call as the Hammer, whether to accept or refuse, and what the second call will be, with odds played out by bots."
+    path={location.pathname}
+  />
+)
 
 export default StrategyAssistantPage

@@ -13,6 +13,7 @@ import {
   randomPage,
   requestedGame,
 } from '../lib/page-match'
+import Seo from '../lib/seo'
 
 /** Names for the pages we might suggest; anything else shows its address */
 const LABELS = Object.fromEntries([
@@ -78,5 +79,14 @@ const NotFoundPage = ({ location }) => {
     </Layout>
   )
 }
+
+export const Head = ({ location }) => (
+  <Seo
+    title="Page not found"
+    description="That page isn’t here."
+    path={location.pathname}
+    noindex
+  />
+)
 
 export default NotFoundPage
