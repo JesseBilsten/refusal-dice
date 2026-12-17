@@ -14,7 +14,7 @@ const PlayPage = () => (
             title="Play"
             description={
               <>
-                Play full games against solid bots: call, refuse, roll and keep.
+                Play full games against novice or solid bots: call, refuse, roll and keep.
                 Hints show what a solid player would do. New to the game?{' '}
                 <Link to="/learn" className="text-primary hover:underline">
                   Learn by playing one guided round first
@@ -32,7 +32,7 @@ const PlayPage = () => (
 export const Head = ({ location }) => (
   <Seo
     title="Play"
-    description="Play full games of Refusal against 1–7 solid bots in your browser: call, refuse, roll and keep, with hints that show your chance of the pencil."
+    description="Play full games of Refusal against 1–7 novice or solid bots in your browser: call, refuse, roll and keep, with hints that show your chance of the pencil."
     path={location.pathname}
   />
 )

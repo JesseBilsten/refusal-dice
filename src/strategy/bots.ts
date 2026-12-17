@@ -162,9 +162,86 @@ export function actors(state: GameState): string[] {
   return 'player' in action ? [action.player] : []
 }
 
+/**
+ * How well a bot plays. 'solid' is everything above, and what every
+ * simulated figure on the site plays against. 'novice' plays by rules of
+ * thumb and slips now and then (noviceAction): an easier table for new
+ * players. Strategy code and the trainer always use 'solid'.
+ */
+export type BotLevel = 'novice' | 'solid'
+export const BOT_LEVELS: BotLevel[] = ['novice', 'solid']
+
 /** The bot's action for `player`, who must be one of actors(state) */
-export function botActionFor(state: GameState, player: string): Action {
-  return state.phase.kind === 'play' ? bottomAction(state, player) : botAction(state)
+export function botActionFor(state: GameState, player: string, level: BotLevel = 'solid'): Action {
+  const solid = state.phase.kind === 'play' ? bottomAction(state, player) : botAction(state)
+  return level === 'novice' ? noviceAction(state, player, solid) : solid
+}
+
+/* ── The novice ── */
+
+/**
+ * A number in [0, 1) fixed by the moment of the game and the player, so a
+ * novice's slips are repeatable (no Math.random: games replay exactly).
+ */
+export function noviceChance(state: GameState, player: string, salt = 0): number {
+  let h = 2166136261 ^ salt
+  const key = `${player}:${state.round}:${state.log.length}`
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619)
+  h = Math.imul(h ^ (h >>> 15), 2246822507)
+  h = Math.imul(h ^ (h >>> 13), 3266489909)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+
+/** How often a novice slips from the solid move while rolling */
+export const NOVICE_SLIP = 0.3
+
+/**
+ * A novice's move, by rules of thumb:
+ *  - Calling: call a game you already hold, any of the better ones (never
+ *    a game you'd still have to make, unless you hold none); never bark.
+ *  - Refusing: accept a kicker game you hold, refuse one you don't; accept
+ *    a specialty game unless the hand is poor for it.
+ *  - Rolling: the solid keep, but now and then (NOVICE_SLIP) the
+ *    next-best one, and never takes a tie on offer.
+ *  - Boss: always comes up.
+ * Otherwise it plays as `solid`, the solid bot's move here.
+ */
+export function noviceAction(state: GameState, player: string, solid: Action): Action {
+  const phase = state.phase
+  const dice = state.dice[player]
+  const r = noviceChance(state, player)
+  const keepRules = state.rules
+  if (phase.kind === 'call' || phase.kind === 'secondCall') {
+    const except = phase.kind === 'secondCall' ? phase.refused.game : undefined
+    const ranked = ALL_CALLS.filter((c) => c.game !== except)
+      .map((call) => ({ call, loss: callLoss(dice, call, keepRules) }))
+      .sort((a, b) => a.loss - b.loss)
+    const held = ranked.filter((o) => makesCall(dice, o.call))
+    // Any of the three best calls it holds (it doesn't weigh them closely)
+    const pool = (held.length ? held : ranked).slice(0, 3)
+    return { type: 'call', player, call: pool[Math.floor(r * pool.length)].call }
+  }
+  if (phase.kind === 'refusal') {
+    const accept = isKickerGame(phase.call.game)
+      ? makesGame(dice, phase.call.game)
+      : callLoss(dice, phase.call, keepRules) <= 0.5
+    return { type: accept ? 'accept' : 'refuse', player }
+  }
+  if (phase.kind === 'play') {
+    const targetId = bottomTarget(state, player)!
+    const goal = bottomGoal(phase.call, state.dice[targetId], phase.rolling[targetId].kept)
+    const rolls = keepOptions(dice, 3 - phase.rolling[player].rollsUsed, goal, {
+      locked: phase.rolling[player].kept,
+      rules: state.rules,
+    }).filter((o) => !o.stand)
+    // The solid bot stands only to take a tie: a novice rolls on instead
+    if (solid.type === 'stand') return rolls.length ? { type: 'reroll', player, keep: rolls[0].keep } : solid
+    if (solid.type === 'reroll' && rolls.length > 1 && r < NOVICE_SLIP)
+      return { type: 'reroll', player, keep: rolls[1].keep }
+    return solid
+  }
+  if (phase.kind === 'boss' && phase.stage === 'decide') return { type: 'comeUp', player }
+  return solid
 }
 
 /** The action the bot takes for whoever must act next. */

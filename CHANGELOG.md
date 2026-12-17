@@ -4,6 +4,17 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.21.0
+
+- **Novice bots.** Set the table has "The bots play: Novice or Solid".
+  Novices play by rules of thumb: they call a game they hold, accept only
+  a game they have, never take a tie, always come up as the Boss, and
+  keep the wrong dice about 3 times in 10. A solid player wins 46% of
+  3-player games against two novices (an even share is 33%). The level is
+  saved with the game. Your hints, the trainer and every odds figure on
+  the site still play against solid bots. Novices' slips are repeatable,
+  not `Math.random()`: they come from a hash of the moment in the game.
+
 ## 1.20.0
 
 - **Post-game review (proposed, `/design/game-review/`).** After a game in

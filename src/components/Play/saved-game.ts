@@ -19,6 +19,8 @@ export interface SavedGame {
   game: GameState
   /** Hard mode: you show your own game */
   hard: boolean
+  /** How well the bots play (saves from before 1.21.0 have none: solid) */
+  level?: 'novice' | 'solid'
   /** Where this round's events start in the log, and the round before it */
   roundStart: number
   lastRound: [number, number] | null
@@ -66,6 +68,7 @@ export function parseSaved(raw: string | null): SavedGame | null {
     return {
       ...s,
       hard: !!s.hard,
+      level: s.level === 'novice' ? 'novice' : 'solid',
       lastRound: s.lastRound || null,
       rolledRound: s.rolledRound || 0,
     }
