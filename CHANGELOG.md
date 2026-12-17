@@ -4,6 +4,13 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.22.1
+
+- **Dependencies:** `npm audit fix` (no breaking changes): 122 advisories
+  down to 87, criticals 3 → 0, highs 52 → 27. Lockfile only; nearly all
+  are in Gatsby's build and dev-server toolchain. The rest need Gatsby
+  itself to move (npm's suggested "fixes" are downgrades to Gatsby 1–2).
+
 ## 1.22.0
 
 - **Home: "What can my roll call?"** Enter five dice (or tap Roll) in the
