@@ -821,6 +821,15 @@ const DOCS = [
     }
   ),
   pat(
+    'trainer-stats',
+    'TrainerStats',
+    'Strategy',
+    'components/Trainer/TrainerStats.jsx',
+    ['TrainerStats'],
+    'Your trainer stats, kept in this browser (`Trainer/trainer-stats.ts`, the newest 1,000 graded decisions): how often your picks are best or close, the pencils your other picks gave away, your last 25 against the ones before, each kind of decision, and up to three weak spots (the kind and game where you give away the most per decision, with at least 3 decisions) with a button to practise that kind. The trainer records every graded pick already; this panel goes under it once approved.',
+    { status: P, proposed: '2026-12-11' }
+  ),
+  pat(
     'accept-without',
     'AcceptWithoutGame',
     'Games',

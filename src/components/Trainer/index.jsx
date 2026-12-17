@@ -34,6 +34,7 @@ import {
   situationCode,
   tableSize,
 } from './trainer-model'
+import { recordDecision, toRecord } from './trainer-stats'
 
 /**
  * The decision trainer: a real moment from a game against solid bots, the
@@ -315,10 +316,12 @@ export default function Trainer({ className }) {
     [picked, odds] // eslint-disable-line react-hooks/exhaustive-deps
   )
 
-  // Count each decision once its odds are in
+  // Count each decision once its odds are in, and add it to your stats (kept in this browser)
   useEffect(() => {
-    if (graded) setTally((t) => addToTally(t, graded))
-  }, [graded])
+    if (!graded) return
+    setTally((t) => addToTally(t, graded))
+    recordDecision(toRecord(situation, graded))
+  }, [graded]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const next = () => {
     setPicked(null)
