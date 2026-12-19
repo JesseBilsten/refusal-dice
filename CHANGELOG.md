@@ -4,6 +4,15 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.27.1
+
+- **Online play, designed:** `docs/ONLINE_PLAY.md` drafts Phase 4 (Gatsby
+  plus Supabase and Resend on free tiers, the server deciding every move and
+  rolling every die, per-player views behind row-level security, debounced
+  turn emails, milestones) and lists the owner's decisions. ROADMAP's open
+  questions ask for those, the approach for Expert bots, and approval of
+  the new lessons and drills.
+
 ## 1.27.0
 
 - **Micro-drills, proposed** at `/design/drills/`: quick questions answered

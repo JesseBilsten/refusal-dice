@@ -151,6 +151,8 @@ Build it once and every later phase gets cheaper.
 
 ## Phase 4 — Online async multiplayer with email turn alerts
 
+_Design drafted 2026-12-19: [docs/ONLINE_PLAY.md](docs/ONLINE_PLAY.md) (architecture, data, security, emails, milestones and the decisions it needs)._
+
 1. **Backend (recommended):** **Supabase**, which covers:
    - sign-in by emailed magic link
    - a Postgres database
@@ -186,7 +188,9 @@ Build it once and every later phase gets cheaper.
 
 ## Open questions
 
-_None right now._
+- **Approve the new learning UI?** (2026-12-19) Lessons 2 and 3 (`/design/lessons/`, PR #36) and the micro-drills (`/design/drills/`, PR #38) are proposed. Once approved, `/learn` gets tabs for the three lessons and a `/drills` page joins the nav.
+- **Expert bots: which approach?** (2026-12-19) Following the generated tables made no stronger bot (Phase 3 item 2). Recommended: an Expert that, at each call, refusal and keep, plays out a few hundred rounds per option against solid bots in a web worker and picks the best, as the hints do. It would think for a second or so per move and should beat Solid by playing to Solid's habits. The alternatives: teaching bots to read what a call signals (decoys), which needs a model of how real players call; or parking Expert.
+- **Online play: five decisions** (2026-12-19), listed at the end of [docs/ONLINE_PLAY.md](docs/ONLINE_PLAY.md): stay on Gatsby; Supabase's free tier with a keep-awake job; Resend sending from refusaldice.com; invite-only games for version 1; how display names work. Recommended answers are in the doc.
 
 ## Decision log
 
