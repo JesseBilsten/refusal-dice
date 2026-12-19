@@ -4,6 +4,13 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.29.1
+
+- **A test that hidden dice stay hidden**, ahead of online play: over
+  seeded games, every phase, every viewer, a player's view never depends on
+  dice they can't see. The audit found no leak
+  ([docs/ONLINE_PLAY.md](docs/ONLINE_PLAY.md)).
+
 ## 1.29.0
 
 - **Installable, with a proper icon.** The site's 5 die on the felt, drawn
