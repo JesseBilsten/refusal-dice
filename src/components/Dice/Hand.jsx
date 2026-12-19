@@ -25,6 +25,32 @@ import { handGroups } from './hand-groups'
  * Boss outlines the dice that make the poker hand (the high die for a high
  * die), Razzle the chosen number plus wild 1s, Tres Away the dice put out.
  */
+/**
+ * What a screen reader hears for a hand: hidden dice as hidden, and once
+ * there's a game, which dice make it and the kicker ("1, 3, 6 make 10-3;
+ * High kicker 5 + 5 = 10").
+ */
+function handLabel(dice, groups, name, variantName) {
+  const shown = dice.filter(Boolean)
+  if (!shown.length) return `${dice.length} hidden dice`
+  const hidden = dice.length - shown.length
+  const faces = (g) => g.indices.map((i) => dice[i]).filter(Boolean)
+  const game = groups.find((g) => g.label === 'game')
+  const kicker = groups.find((g) => g.label === 'kicker')
+  // Specialty games: the whole hand and what it is ("Boss, two pair")
+  if (name && game?.detail && !hidden)
+    return `${shown.join(', ')}: ${name}, ${game.detail}`
+  if (name && game && !hidden) {
+    const made = `${faces(game).join(', ')} make ${name}`
+    return kicker
+      ? `${made}; ${variantName}kicker ${faces(kicker).join(' + ')} = ${kicker.kickerTotal}`
+      : made
+  }
+  const miss =
+    name && groups.some((g) => g.label === 'miss') ? `, no ${name} yet` : ''
+  return `${shown.join(', ')}${hidden ? `, ${hidden} hidden` : ''}${miss}`
+}
+
 export default function Hand({
   dice,
   game,
@@ -46,7 +72,9 @@ export default function Hand({
   // The roll each position last showed, so a die that only changed groups doesn't roll again
   const shown = useRef({})
   useEffect(() => {
-    shown.current = Object.fromEntries(dice.map((_, i) => [i, rollIds?.[i] || 0]))
+    shown.current = Object.fromEntries(
+      dice.map((_, i) => [i, rollIds?.[i] || 0])
+    )
   })
   const name = game ? getGameName(game) : null
   const variantName = variant
@@ -56,7 +84,7 @@ export default function Hand({
     <span
       className={`inline-flex items-start ${compact ? 'flex-nowrap' : 'flex-wrap'} ${compact ? 'gap-1' : 'gap-2'} ${className || ''}`}
       role="group"
-      aria-label={`${dice.filter(Boolean).join(', ')}${name ? ` for ${name}` : ''}`}
+      aria-label={handLabel(dice, groups, name, variantName)}
     >
       {groups.map((g) => (
         <DiceGroup

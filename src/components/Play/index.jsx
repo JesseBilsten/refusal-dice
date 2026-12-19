@@ -513,11 +513,35 @@ export default function Play({ intro }) {
   )
   const sim = useSimulation(simRequest)
 
+  /*
+   * Keyboard and screen-reader focus (WCAG 2.4.3): a move's button goes away
+   * once it's pressed, which drops focus to the page. After any button press
+   * at the table, if focus was lost, put it on your move (when it's yours) or
+   * on the announcer, and follow it to your move when your turn comes.
+   */
+  const pressedRef = useRef(false)
+  const moveRef = useRef(null)
+  const announcerRef = useRef(null)
+  useEffect(() => {
+    if (!pressedRef.current || typeof document === 'undefined') return
+    const active = document.activeElement
+    const lost = !active || active === document.body || !active.isConnected
+    if (!lost && active !== announcerRef.current) return
+    const target = moveRef.current || announcerRef.current
+    if (target && target !== active) target.focus({ preventScroll: true })
+    if (moveRef.current) pressedRef.current = false
+  })
+  const notePress = (e) => {
+    if (e.target.closest?.('button')) pressedRef.current = true
+  }
+
   if (!game)
     return (
       <>
         {intro}
-        <Setup onStart={start} saved={saved && savedSummary(saved, YOU)} onResume={resume} />
+        <div onClickCapture={notePress}>
+          <Setup onStart={start} saved={saved && savedSummary(saved, YOU)} onResume={resume} />
+        </div>
       </>
     )
 
@@ -1047,7 +1071,7 @@ export default function Play({ intro }) {
   const turnId = mustShow ? YOU : dealt && acting.length === 1 ? acting[0] : null
 
   const move = (
-    <div aria-live="polite">
+    <div aria-live="polite" ref={moveRef} tabIndex={-1} className="focus:outline-none">
       <h2 className="text-subheading">{title}</h2>
       <div className="mt-1 space-y-2 text-sm leading-relaxed text-muted-foreground">{body}</div>
       {error && <p className="mt-3 rounded-md border border-destructive/40 bg-destructive/10 p-2 text-sm">{error}</p>}
@@ -1223,7 +1247,7 @@ export default function Play({ intro }) {
     )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" onClickCapture={notePress}>
       <h1 className="sr-only">Play</h1>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-6">
         {/* Wide screens: the order of play, the hint and the round's story beside the table */}
@@ -1266,15 +1290,18 @@ export default function Play({ intro }) {
           )}
 
           {/* The announcer: the newest move, held until the next one, and whose turn it is */}
-          <div className="rounded-xl bg-card/95 p-3 shadow-sm">
+          <div ref={announcerRef} tabIndex={-1} className="rounded-xl bg-card/95 p-3 shadow-sm focus:outline-none">
             <p className="eyebrow text-muted-foreground">
               {paused ? 'Paused' : !dealt ? 'Piddle for the Hammer' : latest ? 'Just now' : 'New deal'}
             </p>
-            <p key={dealt ? `${roundStart}:${latestAt}` : `p${piddleStep}`} className="story-pop mt-0.5 font-medium" aria-live="polite">
-              {!dealt
-                ? piddleText
-                : latest || (game.hammer === YOU ? 'Everyone rolls. You hold the Hammer.' : `${names[game.hammer]} holds the Hammer and says “coming out”.`)}
-            </p>
+            {/* The live region stays put; only the line inside it changes, so screen readers read each move */}
+            <div aria-live="polite">
+              <p key={dealt ? `${roundStart}:${latestAt}` : `p${piddleStep}`} className="story-pop mt-0.5 font-medium">
+                {!dealt
+                  ? piddleText
+                  : latest || (game.hammer === YOU ? 'Everyone rolls. You hold the Hammer.' : `${names[game.hammer]} holds the Hammer and says “coming out”.`)}
+              </p>
+            </div>
             {dealt && !moveInSeat && title && (
               <div className="mt-2 border-t pt-2 text-sm">
                 <p className="font-semibold">{title}</p>
