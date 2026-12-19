@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'gatsby'
 import { ArrowRight } from 'lucide-react'
 import Layout from '../components/layout'
-import Page, { PageHeader, Panel, NextStep } from '../components/Page'
+import Page, { PageHeader, Panel, NextStep, Term } from '../components/Page'
 import GameCard from '../components/Games/GameCard'
 import { RollInput } from '../components/Dice'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -184,7 +184,12 @@ const GamesPage = () => {
       <Page width="wide">
         <PageHeader
           title="Games"
-          description="Ten games the Hammer can call. Each one is made a different way, and only the kicker (or the hand) decides who loses."
+          description={
+            <>
+              Ten games the <Term id="hammer">Hammer</Term> can call. Each one is made a different way, and only
+              the <Term id="kicker">kicker</Term> (or the hand) decides who loses.
+            </>
+          }
         />
 
         <Panel tone="tool" title="Which games does my roll play?" className="mb-8">

@@ -309,3 +309,12 @@ test('copy follows the writing style: “tap”, not “click”, and game names
   )
   expect(offenders).toEqual([])
 })
+
+test('links to a Glossary entry use Term, so every game term links the same way', () => {
+  const offenders = ui
+    .filter((f) => !f.p.startsWith('components/Page/'))
+    .flatMap((f) =>
+      (f.text.match(/to=["{`']+\/glossary#[^"'`}]*/g) || []).map((m) => `${f.p}: ${m}`)
+    )
+  expect(offenders).toEqual([])
+})

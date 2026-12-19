@@ -1,6 +1,6 @@
 import React from 'react'
 import Layout from '../components/layout'
-import Page, { PageHeader, NextStep, Panel, StepPanel, TextLink } from '../components/Page'
+import Page, { PageHeader, NextStep, Panel, StepPanel, Term, TextLink } from '../components/Page'
 import { Hand } from '../components/Dice'
 import GameLink from '../components/GameLink'
 import SeatRing from '../components/Table/SeatRing'
@@ -18,7 +18,7 @@ const RulesPage = () => (
       <Panel tone="note" as="div" className="mb-8">
         <p>
           Roll → call a game → others accept or refuse → everyone gets up to 3 rolls to make it → the worst hand
-          takes a <TextLink to="/glossary#pencil">pencil</TextLink>. 3 pencils and you’re out. The last player standing wins.
+          takes a <Term id="pencil">pencil</Term>. 3 pencils and you’re out. The last player standing wins.
         </p>
       </Panel>
 
@@ -51,11 +51,11 @@ const RulesPage = () => (
           </p>
           <p className="mb-3">
             <strong>Who goes first?</strong> Everyone rolls one die, and the highest roll gets the{' '}
-            <TextLink to="/glossary#hammer">Hammer</TextLink>. A tie for the highest rolls again. This is the{' '}
-            <TextLink to="/glossary#piddle">piddle</TextLink>.
+            <Term id="hammer">Hammer</Term>. A tie for the highest rolls again. This is the{' '}
+            <Term id="piddle">piddle</Term>.
           </p>
           <p className="text-sm text-muted-foreground">
-            <strong><TextLink to="/glossary#parity">Parity</TextLink>:</strong> when every player still in has 2
+            <strong><Term id="parity">Parity</Term>:</strong> when every player still in has 2
             pencils, everyone puts their pencils back, and from then on a loss is out. Some tables start over and
             buy in again instead.
           </p>
@@ -67,19 +67,19 @@ const RulesPage = () => (
       <div className="space-y-4">
         <StepPanel n={1} title="Roll" id="roll">
           <p>
-            The Hammer says <TextLink to="/glossary#coming-out">“coming out”</TextLink>, then everyone rolls all 5 dice and{' '}
+            The Hammer says <Term id="coming-out">“coming out”</Term>, then everyone rolls all 5 dice and{' '}
             <strong>hides</strong> them from the other players.
           </p>
         </StepPanel>
 
         <StepPanel n={2} title="The Hammer calls a game" id="call">
           <p>
-            The <TextLink to="/glossary#hammer">Hammer</TextLink> looks at their dice and names the <TextLink to="/games">game</TextLink>{' '}
+            The <Term id="hammer">Hammer</Term> looks at their dice and names the <TextLink to="/games">game</TextLink>{' '}
             everyone will play, including High or Low for the kicker games.
           </p>
           <p>
             <strong>
-              Or <TextLink to="/glossary#bark">bark</TextLink>:
+              Or <Term id="bark">bark</Term>:
             </strong>{' '}
             the Hammer passes left, everyone picks up their dice, and a new round starts.{' '}
             <TextLink to="/games/#barking">What a bark is worth</TextLink>
@@ -89,7 +89,7 @@ const RulesPage = () => (
         <StepPanel n={3} title="Refusal" id="refusal">
           <p>
             Two players can turn the call down. If either one accepts, everyone plays it. If both refuse, the
-            Hammer must call a different game.
+            Hammer must make a <Term id="second-call">second call</Term>: a different game.
           </p>
           <div className="grid items-center gap-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
             <SeatRing
@@ -168,7 +168,7 @@ const RulesPage = () => (
               in 10-2 you can’t pick up your 5-5 and roll it again.
             </li>
             <li>
-              Try to <strong>make the game</strong>, then improve your <TextLink to="/glossary#kicker">kicker</TextLink>: all the
+              Try to <strong>make the game</strong>, then improve your <Term id="kicker">kicker</Term>: all the
               dice that aren’t part of the game.
             </li>
             <li>
@@ -178,8 +178,8 @@ const RulesPage = () => (
             </li>
             <li>You only ever roll to get off the bottom: beat the next-worst hand and your turn ends.</li>
             <li>
-              Out of rolls is <TextLink to="/glossary#all-day">all day</TextLink>: that hand is final. Anyone already better than a
-              hand that’s all day is <TextLink to="/glossary#in-the-cup">in the cup</TextLink>: safe, with nothing left to do this
+              Out of rolls is <Term id="all-day">all day</Term>: that hand is final. Anyone already better than a
+              hand that’s all day is <Term id="in-the-cup">in the cup</Term>: safe, with nothing left to do this
               round.
             </li>
           </ul>
@@ -228,7 +228,7 @@ const RulesPage = () => (
             </li>
             <li className="py-3">
               <strong>Tied for worst?</strong> Whoever has the most rolls left rolls first, until you’ve all used
-              the same number; then the tied player nearest the Hammer goes. On your turn you can <strong>take the tie</strong> or roll
+              the same number; then the tied player nearest the Hammer goes. On your turn you can <Term id="take-the-tie">take the tie</Term> or roll
               to beat them. A tie happens only if everyone tied takes it: then you replay the same game, same High
               or Low, with fresh rolls. If someone rolls instead and climbs off the bottom, the rest roll on with the
               rolls they have left; if they end up the worst hand, they lose. With only 2 players left in the game, a tie (or
@@ -236,7 +236,7 @@ const RulesPage = () => (
               until you’re out of rolls.
             </li>
             <li className="py-3">
-              The loser takes a <TextLink to="/glossary#pencil">pencil</TextLink> and becomes the next Hammer.{' '}
+              The loser takes a <Term id="pencil">pencil</Term> and becomes the next Hammer.{' '}
               <strong>3 pencils and you’re out</strong>, and the Hammer skips you.
             </li>
           </ul>

@@ -7,6 +7,7 @@ import Page, {
   PageTabs,
   Panel,
   tabFromUrl,
+  Term,
 } from '../components/Page'
 import SecondCallPredictor from '../components/SecondCallPredictor'
 import { RollInput } from '../components/Dice'
@@ -35,7 +36,8 @@ const POSITION_TIPS = {
       <p className="font-medium text-sm">You're the Hammer</p>
       <p className="text-xs text-muted-foreground">
         You choose which game to call. We'll simulate your chance of the pencil
-        for every call, including refusals and second calls.
+        for every call, including refusals and{' '}
+        <Term id="second-call">second calls</Term>.
       </p>
     </>
   ),
@@ -43,8 +45,9 @@ const POSITION_TIPS = {
     <>
       <p className="font-medium text-sm">You're First Refusal</p>
       <p className="text-xs text-muted-foreground">
-        The Hammer has called a game. Pick it below, and we'll simulate your
-        chance of the pencil if you <strong>accept</strong> or
+        The <Term id="hammer">Hammer</Term> has called a game. Pick it below,
+        and we'll simulate your chance of the pencil if you{' '}
+        <strong>accept</strong> or
         <strong> refuse</strong>. You keep your dice either way.
       </p>
     </>
@@ -55,8 +58,9 @@ const POSITION_TIPS = {
       <p className="font-medium text-sm">You're the only refusal</p>
       <p className="text-xs text-muted-foreground">
         With 2 players there's no 2nd refusal: if you refuse, the Hammer
-        <em> must</em> make a second call, a different game, and you both play
-        it. Pick the call below, and we'll simulate both choices.
+        <em> must</em> make a <Term id="second-call">second call</Term>, a
+        different game, and you both play it. Pick the call below, and we'll
+        simulate both choices.
       </p>
     </>
   ),
@@ -64,9 +68,10 @@ const POSITION_TIPS = {
     <>
       <p className="font-medium text-sm">You're Second Refusal</p>
       <p className="text-xs text-muted-foreground">
-        First refusal already said no. If you refuse too, the Hammer
-        <em> must</em> make a second call, a different game, and everyone plays
-        it. We'll simulate both choices.
+        The <Term id="first-refusal">1st refusal</Term> already said no. If you
+        refuse too, the Hammer <em>must</em> make a{' '}
+        <Term id="second-call">second call</Term>, a different game, and
+        everyone plays it. We'll simulate both choices.
       </p>
     </>
   ),
@@ -249,11 +254,13 @@ const StrategyAssistantPage = () => {
                 </div>
 
                 <div className="space-y-1 rounded-lg bg-background/70 p-4 text-sm">
-                  {POSITION_TIPS[
-                    position === 'first-refusal' && players < 3
-                      ? 'heads-up'
-                      : position
-                  ]}
+                  {
+                    POSITION_TIPS[
+                      position === 'first-refusal' && players < 3
+                        ? 'heads-up'
+                        : position
+                    ]
+                  }
                 </div>
               </div>
             </Panel>

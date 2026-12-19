@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { Link } from 'gatsby'
 import { ArrowRight, BookOpen, Dices, FlaskConical, Swords } from 'lucide-react'
 import Layout from '../components/layout'
-import { Container, Panel, StepNumber } from '../components/Page'
+import { Container, Panel, StepNumber, Term } from '../components/Page'
 import { RollInput } from '../components/Dice'
 import { CallName } from '../components/GameLink'
 import { useHouseRules } from '../components/Settings/house-rules'
@@ -193,8 +193,8 @@ const IndexPage = () => {
       <Container as="section" width="wide" className="py-12 sm:py-16">
         <h2 className="mb-2 text-section">Ten games, one roll</h2>
         <p className="mb-8 text-muted-foreground">
-          The Hammer picks which game everyone plays, after seeing their own
-          dice. Knowing them all is half the fun.
+          The <Term id="hammer">Hammer</Term> picks which game everyone plays,
+          after seeing their own dice. Knowing them all is half the fun.
         </p>
         <Panel tone="tool" title="What can my roll call?" className="mb-8">
           <div className="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
