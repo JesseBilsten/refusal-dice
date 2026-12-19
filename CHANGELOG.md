@@ -4,6 +4,15 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.28.0
+
+- **Accessibility pass** ([docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).
+  In Play, focus stays at the table after each move (it used to drop to the
+  page), and the "Just now" line is a steady live region, so screen readers
+  read every move. Hands read as "1, 3, 6 make 10-3; High kicker 5 + 5 = 10",
+  and hidden ones as "5 hidden dice". The five-dice roll input fits 320px
+  screens. axe finds no violations on the nine main pages.
+
 ## 1.27.1
 
 - **Online play, designed:** `docs/ONLINE_PLAY.md` drafts Phase 4 (Gatsby
