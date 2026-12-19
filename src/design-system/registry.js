@@ -795,6 +795,15 @@ const DOCS = [
     { liveAt: '/learn' }
   ),
   pat(
+    'lessons',
+    'Lessons',
+    'Learn',
+    'components/Tutorial/Lessons.jsx',
+    ['RefuserLesson', 'MissedLesson'],
+    'Guided lessons 2 and 3 for `/learn`, after the first round. **Your say as a refuser:** you’re the 1st refusal, Ava calls Pairs High and you hold no pair; the odds of accepting and refusing come from the generated accept-odds table (every roll that holds nothing, played out by solid bots at 3 players), then both refuse and Ava makes a second call nobody can refuse. **Missing the game:** after a refused first call, Ben’s second call is Pairs High; you and Ava miss, you choose what to keep (one pair, a pair and a kicker die, or nothing, with feedback), you both miss again and replay a cycle, and Ava, the only miss, takes the pencil. Scripted dice in `lessons-script.ts`, played through the engine by `tutorial-lessons.test.ts`. Once approved, `/learn` offers the three lessons as tabs.',
+    { status: P, proposed: '2026-12-19' }
+  ),
+  pat(
     'game-card',
     'GameCard',
     'Games',
