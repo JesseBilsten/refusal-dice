@@ -110,6 +110,7 @@ import {
 import { PRESETS } from '../lib/roll-query'
 import GameReview from '../components/Play/GameReview'
 import { MissedLesson, RefuserLesson } from '../components/Tutorial/Lessons'
+import Drills from '../components/Drills'
 import { sampleDecisions } from '../components/Play/review-model'
 import { namesFor } from '../components/Trainer/names'
 import { seatOdds } from '../strategy'
@@ -1083,6 +1084,7 @@ export const EXAMPLES = {
   'trainer-stats': () => <TrainerStatsExample />,
   'game-review': () => <GameReviewExample />,
   lessons: () => <LessonsExample />,
+  drills: () => <Drills />,
   // Actual size, then the two print sheets (scroll sideways on a phone)
   'reference-card': () => (
     <div className="space-y-6">
