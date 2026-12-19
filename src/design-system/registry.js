@@ -804,6 +804,15 @@ const DOCS = [
     { status: P, proposed: '2026-12-19' }
   ),
   pat(
+    'drills',
+    'Drills',
+    'Learn',
+    'components/Drills/index.jsx',
+    ['Drills'],
+    'Micro-drills (ROADMAP Phase 1): one quick question at a time, answered at once. **Which games?** a roll; pick every kicker game it makes. **Who loses?** three finished hands and a call; pick who takes the pencil, or a replay. **Second calls:** after a refused call, is this second call allowed (the trap: the same game in the other variant)? **What can I keep?** a first roll with dice marked; is that a legal keep? Questions come from seeds and are graded by the engine’s rules (`Drills/drills-model.ts`, `drills.test.ts`); the score is for this visit only. Once approved, it goes on a `/drills` page, linked from Learn and the end of each lesson.',
+    { status: P, proposed: '2026-12-19' }
+  ),
+  pat(
     'game-card',
     'GameCard',
     'Games',
