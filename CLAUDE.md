@@ -57,6 +57,8 @@ src/
     game-validation.js  Rules facts for the Odds Lab and game pages: game matching, kickers, High/Low variants (analyzeRoll), specialty scoring; no strategy
     roll-query.js       Odds Lab query engine: exact odds for any dice requirement, plus share-link encoding/oddsLabPath (pure, CommonJS)
     utils.js            cn() class merger
+    analytics.js        track(name, data): Umami events (cookieless; the script tag is in gatsby-ssr.js, live domain only);
+                        never send dice, picks' details or anything personal
     seo.js              Seo: each page's <head> (title, description, canonical, share preview); every page and template
                         exports `export const Head = ({ location }) => <Seo title=… description=… path={location.pathname} />`
   data/             Generated JSON + the generator scripts

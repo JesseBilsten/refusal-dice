@@ -1,4 +1,5 @@
 import React from 'react'
+import { track } from '../../lib/analytics'
 import { Printer } from 'lucide-react'
 import Layout from '../../components/layout'
 import Page, { PageHeader, Panel } from '../../components/Page'
@@ -21,7 +22,13 @@ const PrintCardsPage = () => (
         title="Printable reference card"
         description="A business card for the table: how a round goes on the front, every game and its kicker on the back, and a code that brings new players to the Learn page."
       >
-        <Button onClick={() => window.print()} className="gap-2">
+        <Button
+          onClick={() => {
+            track('cards-printed')
+            window.print()
+          }}
+          className="gap-2"
+        >
           <Printer aria-hidden className="h-4 w-4" />
           Print the cards
         </Button>

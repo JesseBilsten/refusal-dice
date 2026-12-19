@@ -43,6 +43,7 @@ import { SpeedPicker, Transport } from './TableControls'
 import { hintStats } from './hint-stats'
 import { record } from './review-model'
 import GameReview from './GameReview'
+import { track } from '../../lib/analytics'
 import { useHouseRules } from '../Settings/house-rules'
 import { useSimulation } from '../Odds/use-simulation'
 import { fmtNet } from '../Odds/model'
@@ -351,6 +352,11 @@ export default function Play({ intro }) {
 
   /* ── Where the table stands ── */
   const phase = game?.phase
+  // Count a finished game: table size, bot level and whether you won (nothing about the dice)
+  useEffect(() => {
+    if (phase?.kind === 'gameOver')
+      track('game-finished', { players: game.seats.length, bots: levelRef.current, won: phase.winner === YOU })
+  }, [phase?.kind]) // eslint-disable-line react-hooks/exhaustive-deps
   const acting = useMemo(() => (game ? actors(game) : []), [game])
   const mine = acting.includes(YOU)
   const bots = acting.filter((id) => id !== YOU)
