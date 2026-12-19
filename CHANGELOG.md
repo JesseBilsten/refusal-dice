@@ -4,6 +4,14 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.29.0
+
+- **Installable, with a proper icon.** The site's 5 die on the felt, drawn
+  at 1024px and shaped for phones' icon masks, replaces the 120px emoji die
+  as the app icon, favicon and home-screen icon. Added to a home screen, the
+  site opens on its own, without the browser's bars, and the browser bar is
+  tinted felt green. No offline mode yet.
+
 ## 1.28.0
 
 - **Accessibility pass** ([docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).

@@ -28,10 +28,14 @@ module.exports = {
         name: 'Refusal Dice',
         short_name: 'Refusal Dice',
         start_url: '/',
-        background_color: '#ffffff',
-        theme_color: '#2563eb', // --color-primary
-        display: 'minimal-ui',
-        icon: 'src/images/game-die.png', // This path is relative to the root of the site.
+        description: 'Learn the bar dice game Refusal, then learn the odds.',
+        background_color: '#faf8f5', // --color-background (light)
+        theme_color: '#1e5c46', // the felt
+        display: 'standalone',
+        // The site's 5 die on the felt, inside the maskable safe zone, so it fills a phone's icon shape
+        // (rendered at 1024px; also the favicon and the Apple touch icon)
+        icon: 'src/images/app-icon.png',
+        icon_options: { purpose: 'any maskable' },
       },
     },
     {
