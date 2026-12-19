@@ -4,6 +4,17 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.25.0
+
+- **Two more lessons, proposed** at `/design/lessons/`. **Your say as a
+  refuser:** you're the 1st refusal facing Pairs High with no pair; the odds
+  of accepting and refusing come from the accept-odds table, then both
+  refusals refuse and the Hammer makes a second call nobody can refuse.
+  **Missing the game:** you choose what to keep toward Pairs, everyone who
+  missed rolls on their own, two misses replay, and the only miss takes the
+  pencil. Both play on the engine with scripted dice, tested end to end.
+  Once approved, `/learn` offers all three lessons.
+
 ## 1.24.0
 
 - **Analytics, free and cookieless.** Umami Cloud's free tier counts visits

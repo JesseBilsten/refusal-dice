@@ -109,6 +109,7 @@ import {
 } from '../components/ui/table'
 import { PRESETS } from '../lib/roll-query'
 import GameReview from '../components/Play/GameReview'
+import { MissedLesson, RefuserLesson } from '../components/Tutorial/Lessons'
 import { sampleDecisions } from '../components/Play/review-model'
 import { namesFor } from '../components/Trainer/names'
 import { seatOdds } from '../strategy'
@@ -136,6 +137,29 @@ const SAMPLE_STATS = Array.from({ length: 40 }, (_, i) => {
 })
 
 // A seeded 3-player game where you slip on every third decision (computed on first view)
+/** Lessons 2 and 3 as /learn will offer them, as tabs */
+function LessonsExample() {
+  const [lesson, setLesson] = useState('refuser')
+  return (
+    <div>
+      <PageTabs
+        label="Lessons"
+        tabs={[
+          { id: 'refuser', label: '2. Refusing' },
+          { id: 'missed', label: '3. Missing the game' },
+        ]}
+        value={lesson}
+        onChange={setLesson}
+      />
+      {lesson === 'refuser' ? (
+        <RefuserLesson onNext={() => setLesson('missed')} />
+      ) : (
+        <MissedLesson />
+      )}
+    </div>
+  )
+}
+
 function GameReviewExample() {
   const decisions = useMemo(() => sampleDecisions(5, 2, 3, namesFor), [])
   return <GameReview decisions={decisions} />
@@ -1058,6 +1082,7 @@ export const EXAMPLES = {
   // Sample stats: 40 decisions, better lately, two weak spots
   'trainer-stats': () => <TrainerStatsExample />,
   'game-review': () => <GameReviewExample />,
+  lessons: () => <LessonsExample />,
   // Actual size, then the two print sheets (scroll sideways on a phone)
   'reference-card': () => (
     <div className="space-y-6">
