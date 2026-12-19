@@ -285,7 +285,7 @@ export default function Trainer({ className }) {
           call,
           position,
           players,
-          callOdds: callLoss(dice, call, rules),
+          callOdds: callLoss(dice, call, rules, players),
           holding: acceptOddsOf(dice, call, position, players, rules),
           holdings: acceptOddsFor(call, position, players, rules),
         },

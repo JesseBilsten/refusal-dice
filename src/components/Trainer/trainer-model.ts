@@ -4,7 +4,6 @@ import {
   Dice,
   GameState,
   HouseRules,
-  activeSeats,
   applyAction,
   bottomHands,
   bottomTarget,
@@ -24,6 +23,7 @@ import {
   botActionFor,
   callLoss,
   chooseCall,
+  tableSize,
 } from '../../strategy'
 import { HintNames, HintStats, hintStats } from '../Play/hint-stats'
 import { YOU, bossHandName, newTable } from '../Play/play-model'
@@ -173,17 +173,18 @@ export const ORDER_MAX = 0.1
 
 export function orderPair(
   dice: Dice,
-  rules?: Partial<HouseRules>
+  rules?: Partial<HouseRules>,
+  players?: number
 ): [Call, Call] | null {
   const keep = { montereyLoneKeep: Boolean(rules?.montereyLoneKeep) }
   const ranked = ALL_CALLS.map((call) => ({
     call,
-    loss: callLoss(dice, call, keep),
+    loss: callLoss(dice, call, keep, players),
   })).sort((a, b) => a.loss - b.loss)
   const a = ranked[0]
   const b = ranked.find((o) => o.call.game !== a.call.game)!
   if (b.loss > ORDER_MAX) return null
-  const first = chooseCall(dice, undefined, keep)
+  const first = chooseCall(dice, undefined, keep, players)
   if (first.game !== a.call.game && first.game !== b.call.game) return null
   return [a.call, b.call]
 }
@@ -258,14 +259,17 @@ export function drawSituation(
       // Call order: you hold the Hammer with two games worth calling
       const pair =
         focus === 'order' && kind === 'call' && state.phase.kind === 'call'
-          ? orderPair(state.dice[YOU], rules)
+          ? orderPair(state.dice[YOU], rules, tableSize(state))
           : null
       if (pair && r() < 0.6) {
         const names = namesOf(state)
         const options = orderOptions(pair, names)
-        const first = chooseCall(state.dice[YOU], undefined, {
-          montereyLoneKeep: Boolean(rules.montereyLoneKeep),
-        })
+        const first = chooseCall(
+          state.dice[YOU],
+          undefined,
+          { montereyLoneKeep: Boolean(rules.montereyLoneKeep) },
+          tableSize(state)
+        )
         const solid = options.find(
           (o) => (o.actions![0] as { call: Call }).call.game === first.game
         )!
@@ -361,7 +365,7 @@ export function refusalSeat(state: GameState): 1 | 2 | null {
   return seats.first === YOU ? 1 : seats.second === YOU ? 2 : null
 }
 
-export const tableSize = (state: GameState) => activeSeats(state).length
+export { tableSize }
 
 export interface Graded {
   /** Each option's chance of the pencil, best (lowest) first */

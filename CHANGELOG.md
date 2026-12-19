@@ -4,6 +4,16 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.30.0
+
+- **Bots, hints and the trainer read the table's size.** The call-odds table
+  is now generated for 2–8 players (it was 3 only), so a bot picks its call,
+  and decides to accept, for the table it's at, and the hints and trainer
+  grade the same way. Nothing changes at 3 players (the figures are
+  identical); elsewhere the Hammer does better, most at 2 players (its chance
+  of the pencil, with random dice: 18.5% → 13.3%). Seat, accept and Hammer
+  odds regenerated to match.
+
 ## 1.29.1
 
 - **A test that hidden dice stay hidden**, ahead of online play: over

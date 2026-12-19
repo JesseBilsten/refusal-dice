@@ -16,10 +16,10 @@ import {
 } from '../../engine'
 import {
   ALL_CALLS,
-  CALL_ODDS_PLAYERS,
   barkOdds,
   bottomGoal,
   callLoss,
+  callOddsSize,
   hammerCall,
   keepOptions,
   DecisionChoice,
@@ -85,7 +85,7 @@ export function hintStats(state: GameState, me: string, action: Action, names: H
     const except = phase.kind === 'secondCall' ? phase.refused.game : undefined
     const players = Math.min(8, Math.max(2, activeSeats(state).length))
     const ranked = ALL_CALLS.filter((c) => c.game !== except)
-      .map((call) => ({ call, loss: callLoss(dice, call, state.rules) }))
+      .map((call) => ({ call, loss: callLoss(dice, call, state.rules, players) }))
       .sort((a, b) => a.loss - b.loss)
     // Candidates: the calls that lose least when everyone plays them, the solid
     // pick, and (on the first call) the generated best call at this table size
@@ -117,16 +117,17 @@ export function hintStats(state: GameState, me: string, action: Action, names: H
 
   // A refusal: accept or refuse, each played out by solid bots
   if (phase.kind === 'refusal') {
-    const loss = callLoss(dice, phase.call, state.rules)
-    const even = 1 / CALL_ODDS_PLAYERS
+    const players = activeSeats(state).length
+    const loss = callLoss(dice, phase.call, state.rules, players)
+    const even = 1 / callOddsSize(players)
     return {
       kind: 'loss',
       measure: MEASURE,
       rows: [],
-      refusal: { dice: [...dice], call: phase.call, position: phase.seat, players: activeSeats(state).length },
+      refusal: { dice: [...dice], call: phase.call, position: phase.seat, players },
       why:
         `Each chance plays the round out with solid bots from here: refuse, and the next refuser or the Hammer’s second call decides what you play. ` +
-        `Played by everyone, ${names.call(phase.call)} takes your pencil ${pct(loss)} of the time with ${diceText(dice)} at a ${CALL_ODDS_PLAYERS}-player table, where an even share is ${pct(even)}.`,
+        `Played by everyone, ${names.call(phase.call)} takes your pencil ${pct(loss)} of the time with ${diceText(dice)} at a ${callOddsSize(players)}-player table, where an even share is ${pct(even)}.`,
     }
   }
 
