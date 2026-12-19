@@ -179,7 +179,7 @@ _Design drafted 2026-12-19: [docs/ONLINE_PLAY.md](docs/ONLINE_PLAY.md) (architec
 
 ## Phase 5 — Ongoing polish
 
-- Installable app (PWA) with offline support for Learn/Practice/Analyze.
+- Installable app (PWA) with offline support for Learn/Practice/Analyze. _Installable 2026-12-19 (1.29.0): a proper app icon, standalone display. Offline (a service worker) is held back: a stale cache after a deploy is the usual risk, so it waits for the owner's call._
 - Accessibility pass (WCAG 2.2 AA): keyboard play, screen-reader dice announcements, color-independent indicators. _Done 2026-12-19 (1.28.0, [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)); a VoiceOver pass is still owed._
 - Privacy-friendly analytics to track time-to-first-round and trainer engagement. _Umami Cloud's free tier (2026-12-17, 1.24.0): cookieless page views on the live domain, plus events for a finished lesson, trainer picks, finished games and printed cards (`src/lib/analytics.js`). Netlify Analytics was dropped as too expensive for the traffic. Time-to-first-round isn't measured yet._
 - Dependency hygiene: reduce the `npm audit` backlog; revisit Gatsby's long-term viability. _2026-12-17 (1.22.1): non-breaking fixes, 122 → 87 advisories, no criticals; the rest wait on Gatsby (or the Phase 4 framework decision)._
