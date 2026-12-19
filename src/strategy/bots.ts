@@ -22,7 +22,13 @@ import {
   tresAwayScore,
   wouldLoseIfStopped,
 } from '../engine'
-import { CALL_ODDS, CALL_ODDS_CALLS, CALL_ODDS_LONE_KEEP, CALL_ODDS_PLAYERS } from './call-odds'
+import {
+  CALL_ODDS_BY_SIZE,
+  CALL_ODDS_CALLS,
+  CALL_ODDS_LONE_KEEP_BY_SIZE,
+  CALL_ODDS_PLAYERS,
+  CALL_ODDS_SIZES,
+} from './call-odds'
 import { Goal, keepOptions, reachChance } from './situations'
 import { tresAwayPutOut } from './tres-away'
 
@@ -49,20 +55,31 @@ const callKey = (c: Call) => (c.variant ? `${c.game} ${c.variant}` : c.game)
 
 /**
  * The chance the Hammer holding `dice` takes the pencil when everyone plays
- * `call` (3 players), from the generated table in call-odds.ts. Monterey
- * has its own figures when a lone 3 or 4 may be kept (`rules`).
+ * `call` at a table of `players` (2–8; 3 when not given), from the generated
+ * tables in call-odds.ts. Monterey has its own figures when a lone 3 or 4
+ * may be kept (`rules`).
  */
-export function callLoss(dice: Dice, call: Call, rules?: KeepRules): number {
+export function callLoss(dice: Dice, call: Call, rules?: KeepRules, players: number = CALL_ODDS_PLAYERS): number {
+  const size = callOddsSize(players)
   const roll = [...dice].sort((a, b) => a - b).join('')
-  const row = CALL_ODDS[roll]
+  const row = CALL_ODDS_BY_SIZE[size][roll]
   const i = CALL_ODDS_CALLS.indexOf(callKey(call))
   if (!row || i < 0) throw new Error(`No call odds for ${dice.join('')} ${callKey(call)}: run npm run generate:call-odds`)
-  if (rules?.montereyLoneKeep && call.game === 'monterey') return CALL_ODDS_LONE_KEEP[roll][call.variant === 'high' ? 0 : 1] / 1000
+  if (rules?.montereyLoneKeep && call.game === 'monterey')
+    return CALL_ODDS_LONE_KEEP_BY_SIZE[size][roll][call.variant === 'high' ? 0 : 1] / 1000
   return row[i] / 1000
 }
 
+/** The generated table size for a table of `players` (2–8) */
+export const callOddsSize = (players: number): number =>
+  Math.min(Math.max(players, CALL_ODDS_SIZES[0]), CALL_ODDS_SIZES[CALL_ODDS_SIZES.length - 1])
+
+/** The players still in: the table the call odds should be read at */
+export const tableSize = (state: GameState): number => activeSeats(state).length
+
 /** 0–1: how happy a player would be to play `call` with these dice (the chance of not losing it) */
-export const callScore = (dice: Dice, call: Call, rules?: KeepRules): number => 1 - callLoss(dice, call, rules)
+export const callScore = (dice: Dice, call: Call, rules?: KeepRules, players?: number): number =>
+  1 - callLoss(dice, call, rules, players)
 
 /**
  * Calls this close to the best (in chance of the pencil) are a toss-up:
@@ -80,23 +97,20 @@ export const makesCall = (dice: Dice, call: Call): boolean => !isKickerGame(call
  * hold beats one you'd still have to make when the odds can't tell them
  * apart.
  */
-export function chooseCall(dice: Dice, except?: string, rules?: KeepRules): Call {
+export function chooseCall(dice: Dice, except?: string, rules?: KeepRules, players?: number): Call {
   const ranked = ALL_CALLS.filter((c) => c.game !== except)
-    .map((call) => ({ call, loss: callLoss(dice, call, rules) }))
+    .map((call) => ({ call, loss: callLoss(dice, call, rules, players) }))
     .sort((a, b) => a.loss - b.loss)
   const close = ranked.filter((o) => o.loss - ranked[0].loss <= CALL_TIE)
   return (close.find((o) => makesCall(dice, o.call)) ?? ranked[0]).call
 }
 
-/** An even share of the pencil at the table the call odds were played at */
-const ACCEPT_LOSS = 1 / CALL_ODDS_PLAYERS
-
 /**
  * A refuser bot accepts a call it would lose less often than an even share
  * of the table: refusing hands the Hammer a second call of their choosing.
  */
-export const wouldAccept = (dice: Dice, call: Call, rules?: KeepRules): boolean =>
-  callLoss(dice, call, rules) <= ACCEPT_LOSS
+export const wouldAccept = (dice: Dice, call: Call, rules?: KeepRules, players: number = CALL_ODDS_PLAYERS): boolean =>
+  callLoss(dice, call, rules, players) <= 1 / callOddsSize(players)
 
 /* ── Playing ── */
 
@@ -214,7 +228,7 @@ export function noviceAction(state: GameState, player: string, solid: Action): A
   if (phase.kind === 'call' || phase.kind === 'secondCall') {
     const except = phase.kind === 'secondCall' ? phase.refused.game : undefined
     const ranked = ALL_CALLS.filter((c) => c.game !== except)
-      .map((call) => ({ call, loss: callLoss(dice, call, keepRules) }))
+      .map((call) => ({ call, loss: callLoss(dice, call, keepRules, tableSize(state)) }))
       .sort((a, b) => a.loss - b.loss)
     const held = ranked.filter((o) => makesCall(dice, o.call))
     // Any of the three best calls it holds (it doesn't weigh them closely)
@@ -224,7 +238,7 @@ export function noviceAction(state: GameState, player: string, solid: Action): A
   if (phase.kind === 'refusal') {
     const accept = isKickerGame(phase.call.game)
       ? makesGame(dice, phase.call.game)
-      : callLoss(dice, phase.call, keepRules) <= 0.5
+      : callLoss(dice, phase.call, keepRules, tableSize(state)) <= 0.5
     return { type: accept ? 'accept' : 'refuse', player }
   }
   if (phase.kind === 'play') {
@@ -252,13 +266,13 @@ export function botAction(state: GameState): Action {
       return {
         type: 'call',
         player: state.hammer,
-        call: chooseCall(state.dice[state.hammer], undefined, state.rules),
+        call: chooseCall(state.dice[state.hammer], undefined, state.rules, tableSize(state)),
       }
     case 'refusal': {
       const seats = refusalSeats(state)
       const player = phase.seat === 1 ? seats.first : seats.second!
       return {
-        type: wouldAccept(state.dice[player], phase.call, state.rules) ? 'accept' : 'refuse',
+        type: wouldAccept(state.dice[player], phase.call, state.rules, tableSize(state)) ? 'accept' : 'refuse',
         player,
       }
     }
@@ -266,7 +280,7 @@ export function botAction(state: GameState): Action {
       return {
         type: 'call',
         player: state.hammer,
-        call: chooseCall(state.dice[state.hammer], phase.refused.game, state.rules),
+        call: chooseCall(state.dice[state.hammer], phase.refused.game, state.rules, tableSize(state)),
       }
     case 'play':
       return bottomAction(state, rollers(state)[0])

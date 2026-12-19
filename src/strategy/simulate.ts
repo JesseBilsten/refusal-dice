@@ -323,7 +323,7 @@ export function simulateRefusal(options: {
     let g = deal(players, position, dice, s, rules)
     const hammer = g.seats[0].id
     const hammerDice = conditionedDice(s ^ 0x51ed27, (d) =>
-      sameCall(chooseCall(d, undefined, keepRules), call)
+      sameCall(chooseCall(d, undefined, keepRules, players), call)
     )
     g = { ...g, dice: { ...g.dice, [hammer]: hammerDice } }
     if (position === 2) {
