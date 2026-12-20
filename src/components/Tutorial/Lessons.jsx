@@ -241,6 +241,9 @@ function WhatNext({ next, onAgain }) {
   return (
     <div className="flex flex-wrap gap-2">
       {next}
+      <Link to="/drills" className={buttonVariants({ variant: 'outline' })}>
+        Quick drills on the rules
+      </Link>
       <Link to="/trainer" className={buttonVariants({ variant: 'outline' })}>
         Practise decisions in the trainer
       </Link>

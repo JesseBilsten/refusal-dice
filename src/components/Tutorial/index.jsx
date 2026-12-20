@@ -89,7 +89,8 @@ function describeHand(dice) {
   }
 }
 
-const Tutorial = () => {
+/** `onNext`: on /learn, the next lesson (the round's end leads to it) */
+const Tutorial = ({ onNext }) => {
   const [game, setGame] = useState(newGame)
   const [step, setStep] = useState('welcome')
   // Count a finished lesson (the analytics' one question for /learn: do people get to the end?)
@@ -632,7 +633,8 @@ const Tutorial = () => {
       ),
       action: (
         <div className="flex flex-wrap gap-2">
-          <Link to="/play" className={buttonVariants()}>
+          {onNext && <Button onClick={onNext}>Next lesson: refusing</Button>}
+          <Link to="/play" className={buttonVariants({ variant: onNext ? 'outline' : 'default' })}>
             Play a full game against bots
           </Link>
           <Link to="/rules" className={buttonVariants({ variant: 'outline' })}>

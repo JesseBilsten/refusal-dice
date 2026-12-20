@@ -800,8 +800,8 @@ const DOCS = [
     'Learn',
     'components/Tutorial/Lessons.jsx',
     ['RefuserLesson', 'MissedLesson'],
-    'Guided lessons 2 and 3 for `/learn`, after the first round. **Your say as a refuser:** you’re the 1st refusal, Ava calls Pairs High and you hold no pair; the odds of accepting and refusing come from the generated accept-odds table (every roll that holds nothing, played out by solid bots at 3 players), then both refuse and Ava makes a second call nobody can refuse. **Missing the game:** after a refused first call, Ben’s second call is Pairs High; you and Ava miss, you choose what to keep (one pair, a pair and a kicker die, or nothing, with feedback), you both miss again and replay a cycle, and Ava, the only miss, takes the pencil. Scripted dice in `lessons-script.ts`, played through the engine by `tutorial-lessons.test.ts`. Once approved, `/learn` offers the three lessons as tabs.',
-    { status: P, proposed: '2026-12-19' }
+    'Guided lessons 2 and 3 for `/learn`, after the first round. **Your say as a refuser:** you’re the 1st refusal, Ava calls Pairs High and you hold no pair; the odds of accepting and refusing come from the generated accept-odds table (every roll that holds nothing, played out by solid bots at 3 players), then both refuse and Ava makes a second call nobody can refuse. **Missing the game:** after a refused first call, Ben’s second call is Pairs High; you and Ava miss, you choose what to keep (one pair, a pair and a kicker die, or nothing, with feedback), you both miss again and replay a cycle, and Ava, the only miss, takes the pencil. Scripted dice in `lessons-script.ts`, played through the engine by `tutorial-lessons.test.ts`. On `/learn` the three lessons are tabs.',
+    { status: A, proposed: '2026-12-19', approved: '2026-12-20', liveAt: '/learn' }
   ),
   pat(
     'drills',
@@ -809,8 +809,8 @@ const DOCS = [
     'Learn',
     'components/Drills/index.jsx',
     ['Drills'],
-    'Micro-drills (ROADMAP Phase 1): one quick question at a time, answered at once. **Which games?** a roll; pick every kicker game it makes. **Who loses?** three finished hands and a call; pick who takes the pencil, or a replay. **Second calls:** after a refused call, is this second call allowed (the trap: the same game in the other variant)? **What can I keep?** a first roll with dice marked; is that a legal keep? Questions come from seeds and are graded by the engine’s rules (`Drills/drills-model.ts`, `drills.test.ts`); the score is for this visit only. Once approved, it goes on a `/drills` page, linked from Learn and the end of each lesson.',
-    { status: P, proposed: '2026-12-19' }
+    'Micro-drills (ROADMAP Phase 1): one quick question at a time, answered at once. **Which games?** a roll; pick every kicker game it makes. **Who loses?** three finished hands and a call; pick who takes the pencil, or a replay. **Second calls:** after a refused call, is this second call allowed (the trap: the same game in the other variant)? **What can I keep?** a first roll with dice marked; is that a legal keep? Questions come from seeds and are graded by the engine’s rules (`Drills/drills-model.ts`, `drills.test.ts`); the score is for this visit only. It’s the `/drills` page, linked from the nav and the end of each lesson.',
+    { status: A, proposed: '2026-12-19', approved: '2026-12-20', liveAt: '/drills' }
   ),
   pat(
     'game-card',
