@@ -15,3 +15,5 @@ Short rules every session needs. Merge, don't append; drop what no longer holds.
 - **`ls` is aliased to `eza`,** which reads a name starting with `-` (like `~/.claude/projects/-Users-…`) as an option: use `/bin/ls --`.
 - **zsh doesn't split unquoted variables:** `for p in "a b"; do set -- $p` gets one word. Use a function with explicit arguments.
 - **Rule changes and the odds tables:** each engine rule change means regenerating call → seat → hammer odds (about 100 minutes in all; 9 worker processes on this 10-core Mac). Collect the pending rulings first and regenerate once; stop a run a newer rule change makes stale.
+- **`npm audit fix --force` is never the fix here:** its "fixes" downgrade Gatsby and its plugins to 1.x–2.x. Use plain `npm audit fix`, then build, smoke-test the pages and start `gatsby develop` on a spare port in the scratchpad copy.
+- **Stop your own preview servers** (`gatsby serve -p 9000`, `gatsby develop -p 8123` in the scratchpad) before a handoff; they are never the owner's :8000.
