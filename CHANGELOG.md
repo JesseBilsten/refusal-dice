@@ -4,6 +4,14 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.32.0
+
+- **Three lessons on Learn, and a Drills page.** `/learn` now has the
+  first round, refusing a call, and missing the game as tabs; each lesson's
+  end leads to the next (`?tab=` links to one). `/drills` (in the nav, under
+  Learn the game) has the four quick rule drills, linked from the end of
+  each lesson. Both approved by the owner.
+
 ## 1.31.0
 
 - **Strength grades follow your table's size.** The Games page's roll

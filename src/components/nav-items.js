@@ -9,6 +9,7 @@ export const NAV_GROUPS = [
     title: 'Learn the game',
     items: [
       { to: '/learn', label: 'Learn' },
+      { to: '/drills', label: 'Drills' },
       { to: '/rules', label: 'Rules' },
       { to: '/games', label: 'Games' },
       { to: '/glossary', label: 'Glossary' },
