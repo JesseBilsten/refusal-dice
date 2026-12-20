@@ -4,6 +4,16 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.31.0
+
+- **Strength grades follow your table's size.** The Games page's roll
+  check and each game page's strength chart and sample rolls take "Players
+  at the table" (2–8). Grades are now fractions of an even share of the
+  pencil (Strong within 45% of it, Good within 75%, Fair up to an even
+  share), which at 3 players is the old 15%, 25% and 33%. The pick is
+  remembered and shared with the Strategy Assistant; a game page's
+  "accepting without the game" section follows it at 3 or 6 players.
+
 ## 1.30.0
 
 - **Bots, hints and the trainer read the table's size.** The call-odds table

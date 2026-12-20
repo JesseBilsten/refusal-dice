@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { ChoiceGroup, Panel } from '../Page'
 import { DiceGroup } from '../Dice'
 import { Badge } from '../ui/badge'
@@ -12,6 +12,7 @@ import {
 } from '../ui/table'
 import { fmtPct } from '../Odds'
 import { useHouseRules } from '../Settings/house-rules'
+import { useTableSize } from '../Settings/table-size'
 import { GAMES_MAP, getGameName } from '../../lib/games-config'
 import { ACCEPT_ODDS_SAMPLES, acceptLean, acceptOddsFor } from '../../strategy'
 
@@ -42,6 +43,11 @@ export function AcceptWithoutGame({ gameId, className }) {
   const [variant, setVariant] = useState('high')
   const [position, setPosition] = useState(2)
   const [players, setPlayers] = useState(3)
+  // Figures exist for 3 and 6 players: start from your table's size when it's one of them
+  const [tableSize] = useTableSize()
+  useEffect(() => {
+    if (TABLES.some((t) => t.value === tableSize)) setPlayers(tableSize)
+  }, [tableSize])
   const name = getGameName(gameId)
   const tens = gameId.startsWith('10-')
   const rows = useMemo(

@@ -1,15 +1,16 @@
 import React, { useState, useMemo } from 'react'
 import { Link } from 'gatsby'
 import Layout from '../components/layout'
-import Page, { NextStep, PageHeader, Panel, Stat } from '../components/Page'
+import Page, { ChoiceGroup, NextStep, PageHeader, Panel, Stat } from '../components/Page'
 import { BarkGuide, ProbabilityBar, fmtPct } from '../components/Odds'
 import SituationCard from '../components/OddsLab/SituationCard'
 import { SITUATIONS, situationPath, situationsFor } from '../components/OddsLab/situations-catalog'
 import { bossName, keepOdds } from '../components/OddsLab/keep-model'
 import { callAdvice, callThresholds } from '../components/OddsLab/specialty-calls'
-import { CALL_ODDS_PLAYERS, freshMakeChance } from '../strategy'
+import { freshMakeChance } from '../strategy'
 import { isKickerGame } from '../engine'
 import { useHouseRules } from '../components/Settings/house-rules'
+import { TABLE_SIZES, useTableSize } from '../components/Settings/table-size'
 import { Badge } from '../components/ui/badge'
 import { buttonVariants } from '../components/ui/button'
 import VariantSelector from '../components/VariantSelector'
@@ -145,6 +146,7 @@ const GameDetailTemplate = ({ pageContext }) => {
 
   const [variant, setVariant] = useState('all')
   const [houseRules] = useHouseRules()
+  const [players, setPlayers] = useTableSize()
 
   const singleRollProb = useMemo(() => calcSingleRollProb(gameId), [gameId])
   const gameRolls = useMemo(() => getRollsForGame(gameId), [gameId])
@@ -304,34 +306,43 @@ const GameDetailTemplate = ({ pageContext }) => {
               />
             </div>
 
-            {/* Variant toggle: the two sections right below */}
-            {gameMeta.hasVariants && (
-              <div className="flex flex-wrap items-center gap-3 mb-4">
-                <span className="text-sm font-medium text-muted-foreground">Strength and sample rolls for:</span>
-                <VariantSelector
-                  selectedVariant={variant}
-                  onChange={v => v && setVariant(v)}
-                />
-              </div>
-            )}
+            {/* The table and the variant: the two sections right below (the table size is remembered site-wide) */}
+            <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-3">
+              <ChoiceGroup
+                label="Players at the table"
+                value={players}
+                onChange={setPlayers}
+                options={TABLE_SIZES.map((n) => ({ value: n, label: n }))}
+              />
+              {gameMeta.hasVariants && (
+                <div className="space-y-2">
+                  <span className="block text-sm font-semibold">Variant</span>
+                  <VariantSelector
+                    selectedVariant={variant}
+                    onChange={v => v && setVariant(v)}
+                  />
+                </div>
+              )}
+            </div>
 
             {/* Strength Distribution */}
             <Panel collapsible className="mb-6"
               title="Strength distribution"
-              description={`How strong are ${gameMeta.name} hands? Every roll that makes it, graded by the Hammer’s chance of the pencil calling it at a ${CALL_ODDS_PLAYERS}-player table (from rounds played by solid bots).`}
+              description={`How strong are ${gameMeta.name} hands? Every roll that makes it, graded by the Hammer’s chance of the pencil calling it at a ${players}-player table (from rounds played by solid bots).`}
             >
               <StrengthChart
                 rolls={gameRolls}
                 gameId={gameId}
                 variant={gameMeta.hasVariants ? variant : null}
                 rules={houseRules}
+                players={players}
               />
             </Panel>
 
             {/* Sample Rolls */}
             <Panel collapsible className="mb-6"
               title="Sample rolls"
-              description={`${gameRolls.length} unique roll patterns for ${gameMeta.name}, strongest first: the Hammer’s chance of the pencil calling it.`}
+              description={`${gameRolls.length} unique roll patterns for ${gameMeta.name}, strongest first: the Hammer’s chance of the pencil calling it at a ${players}-player table.`}
               badge={<Badge variant="outline" className="text-xs">{gameRolls.length}</Badge>}
             >
               <SampleRolls
@@ -340,6 +351,7 @@ const GameDetailTemplate = ({ pageContext }) => {
                 variant={variant}
                 hasVariants={gameMeta.hasVariants}
                 rules={houseRules}
+                players={players}
               />
             </Panel>
 
