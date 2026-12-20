@@ -55,9 +55,11 @@ Bots keep working as now: a seat can be a bot, played by the same function with 
 Hidden dice are protected by the database rules, not by the page hiding them. A player's browser never receives
 another player's hidden dice.
 
-**Audit before building:** `viewFor` passes the `phase` through whole. Phases carry Tres Away hands and the Boss's
-dice (`bossDice`, `hidden`), so the online view must redact any part of a phase another player mustn't see. A test
-should check every phase kind.
+**Audited 2026-12-19 (1.29.1):** `viewFor` passes the `phase` through whole, but phases hold only dice *positions*
+and counts (Tres Away hands, the Boss's `bossDice` and `hidden`), and `bossRoll` is the roll everyone saw before the
+secret one. The secret rolls are logged as `hidden` and redacted. `engine-hidden-info.test.ts` checks it over seeded
+games with every phase: scrambling the dice a viewer can't see never changes their view, and a whitelist of each
+phase's fields fails on any new field until it's checked.
 
 ## Turn emails
 
