@@ -1,6 +1,6 @@
 import React from 'react'
 import Layout from '../components/layout'
-import Page, { PageHeader, TextLink } from '../components/Page'
+import Page, { PageHeader, Term, TextLink } from '../components/Page'
 import Trainer from '../components/Trainer'
 import Seo from '../lib/seo'
 
@@ -12,9 +12,10 @@ const TrainerPage = () => (
         description={
           <>
             A real moment from a game against solid bots: what do you do? Then
-            see every option’s chance of the pencil, played out from that spot,
-            and how your pick compares. Want to check the numbers yourself? Try
-            the <TextLink to="/odds-lab">Odds Lab</TextLink>.
+            see every option’s chance of the <Term id="pencil">pencil</Term>,
+            played out from that spot, and how your pick compares. Want to check
+            the numbers yourself? Try the{' '}
+            <TextLink to="/odds-lab">Odds Lab</TextLink>.
           </>
         }
       />

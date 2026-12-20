@@ -4,6 +4,14 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.26.0
+
+- **Game terms link to the Glossary** with `Term` on the home page, Rules,
+  Games, Play, the trainer and the Strategy Assistant (Hammer, kicker,
+  pencil, refuse, keep, second call, take the tie). The Rules page's glossary
+  links now use `Term` too, and a test keeps every glossary link going
+  through it.
+
 ## 1.25.0
 
 - **Two more lessons, proposed** at `/design/lessons/`. **Your say as a
