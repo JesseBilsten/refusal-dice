@@ -131,7 +131,12 @@ export default function RollInput({
     <div
       className={cn('flex flex-wrap items-center gap-2 sm:gap-3', className)}
     >
-      <div className="flex gap-2" role="group" aria-label={label}>
+      {/* Tighter on the narrowest phones, so five dice fit in 320px (WCAG 1.4.10) */}
+      <div
+        className="flex gap-1 min-[360px]:gap-2"
+        role="group"
+        aria-label={label}
+      >
         {diceValues.map((value, i) =>
           value === '' || editing === i ? (
             <input
