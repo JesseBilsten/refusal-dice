@@ -1,12 +1,15 @@
 import { bossHand, razzleScore } from '../../engine'
 import { CALL_ODDS_PLAYERS, callLoss } from '../../strategy'
-import { STRENGTH_GRADES } from '../Odds/grades'
+import { gradesFor } from '../Odds/grades'
+import { aTable } from '../../lib/games-config'
 
 /**
  * When to call a specialty game: how often the Hammer stays off the
  * pencil calling it, by the hand they start with. Every roll of five
  * (7,776, so each counts as often as it comes up), from call-odds.ts, so
  * it follows the rules and the bots whenever that table is regenerated.
+ * Every function takes the table size (`players`, 2–8, default 3): an
+ * even share, and so the hands worth calling, change with it.
  */
 
 const count = (dice, test) => dice.filter(test).length
@@ -63,8 +66,8 @@ export const SPECIALTY_CALLS = {
   },
 }
 
-/** A Strong call (STRENGTH_GRADES): the Hammer stays off the pencil at least this often */
-const STRONG = 1 - STRENGTH_GRADES[0].max
+/** A Strong call (gradesFor): the Hammer stays off the pencil at least this often */
+const strongAt = (players) => 1 - gradesFor(players)[0].max
 
 const CACHE = new Map()
 
@@ -75,10 +78,11 @@ const CACHE = new Map()
  * `even` is an even share (1 − 1/players). `good` is the first group from
  * which every better one beats an even share, `strong` the first from
  * which every one grades Strong (the row's key, or null); `firstAbove` is
- * `good` in words.
+ * `good` in words. At `players` at the table.
  */
-export function specialtyCalls(game) {
-  if (CACHE.has(game)) return CACHE.get(game)
+export function specialtyCalls(game, players = CALL_ODDS_PLAYERS) {
+  const id = `${game}:${players}`
+  if (CACHE.has(id)) return CACHE.get(id)
   const spec = SPECIALTY_CALLS[game]
   if (!spec) return null
   const groups = new Map()
@@ -87,7 +91,7 @@ export function specialtyCalls(game) {
       const k = spec.by(dice)
       const g = groups.get(k) ?? { rolls: 0, safe: 0 }
       g.rolls += 1
-      g.safe += 1 - callLoss(dice, { game })
+      g.safe += 1 - callLoss(dice, { game }, undefined, players)
       groups.set(k, g)
       return
     }
@@ -97,77 +101,95 @@ export function specialtyCalls(game) {
   const rows = [...groups.entries()]
     .sort(([a], [b]) => a - b)
     .map(([key, g]) => ({ key, label: spec.label(key), rolls: g.rolls, safe: g.safe / g.rolls }))
-  const even = 1 - 1 / CALL_ODDS_PLAYERS
+  const even = 1 - 1 / players
   const from = (min) => rows.find((r, i) => rows.slice(i).every((x) => x.safe >= min))?.key ?? null
   const good = rows.find((r, i) => rows.slice(i).every((x) => x.safe > even))?.key ?? null
-  const strong = from(STRONG)
+  const strong = from(strongAt(players))
   const out = {
-    players: CALL_ODDS_PLAYERS,
+    players,
     even,
     rows,
     good,
     strong: strong == null || good == null ? strong : Math.max(good, strong),
     firstAbove: good == null ? null : spec.orBetter(good),
   }
-  CACHE.set(game, out)
+  CACHE.set(id, out)
   return out
 }
 
 /**
  * The advice for calling `game`, worked out from the table above: "Call
  * with three of a kind or better. Two pair stays off the pencil 66% of
- * the time, short of an even share (67%)." `pct` formats a chance.
+ * the time, short of an even share (67%)." `pct` formats a chance. When
+ * no hand beats an even share at this table size, says so.
  */
-export function callAdvice(game, pct) {
-  const c = specialtyCalls(game)
+export function callAdvice(game, pct, players = CALL_ODDS_PLAYERS) {
+  const c = specialtyCalls(game, players)
   const spec = SPECIALTY_CALLS[game]
-  if (!c || c.good == null) return null
+  if (!c) return null
+  if (c.good == null) {
+    const best = c.rows[c.rows.length - 1]
+    return (
+      `At ${aTable(c.players)} no starting hand beats an even share calling it: even ${lower(best.label)} ` +
+      `stays off the pencil ${pct(best.safe)} of the time, short of ${pct(c.even)}. Call something else if you can.`
+    )
+  }
   const parts = [`Call with ${spec.orBetter(c.good)}${spec.also ? `, ${spec.also}` : ''}`]
   if (c.strong != null && c.strong > c.good) parts[0] += `; ${spec.orBetter(c.strong, true)} is a strong call`
   const below = c.rows[c.rows.findIndex((r) => r.key === c.good) - 1]
   if (below)
     parts.push(
       `${below.label} stays off the pencil ${pct(below.safe)} of the time, short of an even share ` +
-        `(${pct(c.even)} at a ${c.players}-player table)`
+        `(${pct(c.even)} at ${aTable(c.players)})`
     )
   return parts.join('. ') + '.'
 }
 
 /** Whether `dice` are worth calling `game` with, by callAdvice() */
-export function worthCalling(game, dice) {
+export function worthCalling(game, dice, players = CALL_ODDS_PLAYERS) {
   const spec = SPECIALTY_CALLS[game]
-  const { good } = specialtyCalls(game)
+  const { good } = specialtyCalls(game, players)
   return (good != null && spec.by(dice) >= good) || Boolean(spec.alsoMakes?.(dice))
 }
 
-/** Each specialty game's call thresholds, worked out from the call odds (classifySpecialtyRoll reads them) */
-export function callThresholds() {
-  if (CACHE.has('callThresholds')) return CACHE.get('callThresholds')
+/** A group no hand reaches: nothing is worth calling (or strong) at this table size */
+const NONE = 99
+
+/**
+ * Each specialty game's call thresholds at `players`, worked out from the
+ * call odds (classifySpecialtyRoll reads them)
+ */
+export function callThresholds(players = CALL_ODDS_PLAYERS) {
+  const id = `callThresholds:${players}`
+  if (CACHE.has(id)) return CACHE.get(id)
   const out = {}
   Object.entries(SPECIALTY_CALLS).forEach(([game, spec]) => {
     if (!spec.thresholds) return
-    const { good, strong } = specialtyCalls(game)
-    out[game] = { ...out[game], ...spec.thresholds(good, strong ?? good) }
+    const { good, strong } = specialtyCalls(game, players)
+    out[game] = spec.thresholds(good ?? NONE, strong ?? good ?? NONE)
   })
-  CACHE.set('callThresholds', out)
+  CACHE.set(id, out)
   return out
 }
 
 /**
- * Each specialty game's Odds Lab filters, labeled to match callThresholds();
- * just the one when a hand worth calling is already a strong call
+ * Each specialty game's Odds Lab filters at `players`, labeled to match
+ * callThresholds(); just the one when a hand worth calling is already a
+ * strong call, and none when no hand is worth calling
  */
-export function callFilters() {
-  if (CACHE.has('callFilters')) return CACHE.get('callFilters')
+export function callFilters(players = CALL_ODDS_PLAYERS) {
+  const id = `callFilters:${players}`
+  if (CACHE.has(id)) return CACHE.get(id)
   const out = {}
   Object.entries(SPECIALTY_CALLS).forEach(([game, spec]) => {
     if (!spec.filter) return
-    const { good, strong } = specialtyCalls(game)
+    const { good, strong } = specialtyCalls(game, players)
+    if (good == null) return
     out[game] = [
       { id: 'competitive', label: spec.filter(good, 'competitive') },
       ...(strong != null && strong > good ? [{ id: 'strong', label: spec.filter(strong, 'strong') }] : []),
     ]
   })
-  CACHE.set('callFilters', out)
+  CACHE.set(id, out)
   return out
 }

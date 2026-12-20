@@ -77,7 +77,11 @@ const fmtPct = (v) => {
   return `${Math.round(v)}%`
 }
 
+/** "a 6-player table", "an 8-player table" */
+const aTable = (players) => `${players === 8 ? 'an' : 'a'} ${players}-player table`
+
 module.exports = {
+  aTable,
   GAMES,
   CALLABLE_GAMES,
   KICKER_GAME_IDS,

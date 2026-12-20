@@ -9,7 +9,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { BarkOdds, fmtPct, gradesFor } from '../components/Odds'
 import { buttonVariants } from '../components/ui/button'
 import { analyzeRoll } from '../lib/game-validation'
-import { formatCallLabel, GAMES_MAP } from '../lib/games-config'
+import { aTable, formatCallLabel, GAMES_MAP } from '../lib/games-config'
 import { cn } from '../lib/utils'
 import rollGameMatrix from '../data/roll-game-matrix.json'
 import { callLoss } from '../strategy'
@@ -35,12 +35,16 @@ const share = (test) => {
   return n / 7776
 }
 
-/** "Worth calling with three of a kind or better: 21.3% of rolls.", worked out from the call odds */
-const worthLine = (game) => {
-  const { good } = specialtyCalls(game)
+/**
+ * "Worth calling at 3 players with two pair or better: 21.3% of rolls.",
+ * worked out from the call odds at that table size
+ */
+const worthLine = (game, players) => {
+  const { good } = specialtyCalls(game, players)
   const { orBetter, also } = SPECIALTY_CALLS[game]
-  return `Worth calling with ${orBetter(good)}${also ? `, ${also}` : ''}: ${fmtPct(
-    share((d) => worthCalling(game, d)),
+  if (good == null) return `At ${aTable(players)}, no starting hand is worth calling it.`
+  return `Worth calling at ${players} players with ${orBetter(good)}${also ? `, ${also}` : ''}: ${fmtPct(
+    share((d) => worthCalling(game, d, players)),
     1
   )} of rolls.`
 }
@@ -112,21 +116,21 @@ const SECTIONS = [
   {
     id: 'razzle',
     made: 'The most of any one number, with 1s wild. Equal counts go to the higher number.',
-    callLine: () => worthLine('razzle'),
+    callLine: (players) => worthLine('razzle', players),
     examples: [{ dice: [1, 6, 6, 2, 4] }, { dice: [1, 5, 1, 1, 3] }, { dice: [1, 1, 1, 1, 6] }],
   },
   {
     id: 'boss',
     made: 'Poker hands without straights or flushes. The best first roll is the Boss.',
     note: 'The Boss may roll once more, in secret, then says “come up” (everyone else gets one last roll, and the worst hand loses: it can be the Boss) or “pick ’em up” (no loser, and the Hammer passes left).',
-    callLine: () => worthLine('boss'),
+    callLine: (players) => worthLine('boss', players),
     examples: [{ dice: [5, 5, 5, 5, 2] }, { dice: [4, 4, 4, 3, 3] }, { dice: [6, 6, 4, 4, 1] }],
   },
   {
     id: 'tres-away',
     made: 'Lowest total wins, like golf: each die counts its face, except 3s count 0.',
     note: 'After every roll you put out at least one die, for good. Put out every 3 (a 1 joins them only beside three 3s); with no 3s, put out just your lowest die. That’s exact, not a rule of thumb.',
-    callLine: () => worthLine('tres-away'),
+    callLine: (players) => worthLine('tres-away', players),
     examples: [{ dice: [3, 3, 3, 3, 3] }, { dice: [3, 1, 1, 3, 3] }, { dice: [3, 1, 2, 4, 3] }],
   },
 ]
@@ -235,7 +239,7 @@ const GamesPage = () => {
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Strength is your chance of taking the pencil if you call it with this roll, from rounds played out
-                    by solid bots at a {players}-player table: {grades[0].label} is {fmtPct(grades[0].max)} or less,{' '}
+                    by solid bots at {aTable(players)}: {grades[0].label} is {fmtPct(grades[0].max)} or less,{' '}
                     {grades[2].label} is still no more than an even share ({fmtPct(1 / players)}).
                   </p>
                   <Link
