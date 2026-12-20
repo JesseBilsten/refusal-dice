@@ -4,6 +4,14 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.27.0
+
+- **Micro-drills, proposed** at `/design/drills/`: quick questions answered
+  at once. Which kicker games does a roll make; who takes the pencil from
+  three finished hands; is this second call allowed; may you keep these
+  dice. Every question comes from a seed and is graded by the engine's
+  rules, checked over 300 seeds per kind. Once approved, a `/drills` page.
+
 ## 1.26.0
 
 - **Game terms link to the Glossary** with `Term` on the home page, Rules,
