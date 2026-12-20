@@ -14,7 +14,7 @@ import { cn } from '../../lib/utils'
  * every roll that makes it. `playable`: your entered roll plays it (with
  * `loss`, its strength); `dimmed`: your roll doesn't.
  */
-export default function GameCard({ section, oneRoll, playable, loss, dimmed }) {
+export default function GameCard({ section, oneRoll, playable, loss, players = 3, dimmed }) {
   const meta = GAMES_MAP[section.id]
   const callLine = useMemo(() => section.callLine?.(), [section])
   return (
@@ -42,7 +42,7 @@ export default function GameCard({ section, oneRoll, playable, loss, dimmed }) {
                 {playable.variant ? `: ${formatCallLabel(playable)}` : ''}
               </Badge>
             )}
-            {playable && <StrengthTag loss={loss} />}
+            {playable && <StrengthTag loss={loss} players={players} />}
           </div>
           <p className="mb-2">{section.made}</p>
           {section.note && (

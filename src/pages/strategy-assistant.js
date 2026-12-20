@@ -16,6 +16,7 @@ import HammerDecision from '../components/HammerDecision'
 import RefusalDecision from '../components/RefusalDecision'
 import { SEAT_ODDS_SAMPLES, barkOdds } from '../strategy'
 import { useHouseRules } from '../components/Settings/house-rules'
+import { TABLE_SIZES, useTableSize } from '../components/Settings/table-size'
 import { GAMES } from '../lib/games-config'
 import Seo from '../lib/seo'
 
@@ -25,7 +26,6 @@ const TABS = [
 ]
 
 /** Table sizes the assistant covers (2–8, like the game) */
-const TABLE_SIZES = [2, 3, 4, 5, 6, 7, 8]
 /** Rounds simulated per call; the Hammer's estimate shows as it goes */
 const HAMMER_SAMPLES = 2000
 const REFUSAL_SAMPLES = 800
@@ -91,7 +91,8 @@ const StrategyAssistantPage = () => {
 
   const [diceValues, setDiceValues] = useState(['', '', '', '', ''])
   const [position, setPosition] = useState('hammer')
-  const [players, setPlayers] = useState(3)
+  // Your table's size, remembered site-wide (the Games page and game pages read it too)
+  const [players, setPlayers] = useTableSize()
   /** A 2-player table has no 2nd refusal */
   const chooseTable = (n) => {
     setPlayers(n)

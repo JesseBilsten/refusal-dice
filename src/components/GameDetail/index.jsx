@@ -3,9 +3,9 @@ import { Chip } from '../Page'
 import { Hand } from '../Dice'
 import {
   ProbabilityBar,
-  STRENGTH_GRADES,
   StrengthTag,
   fmtPct,
+  gradesFor,
   strengthGrade,
 } from '../Odds'
 import { Badge } from '../ui/badge'
@@ -30,10 +30,10 @@ import { callLoss } from '../../strategy'
 
 /**
  * A roll's call in this game: the variant it plays best (or `variant`),
- * its kicker, and `loss`, the Hammer's chance of the pencil calling it
- * (call-odds.ts, from rounds played by solid bots)
+ * its kicker, and `loss`, the Hammer's chance of the pencil calling it at a
+ * table of `players` (call-odds.ts, from rounds played by solid bots)
  */
-export const classifyRoll = (roll, gameId, variant, rules) => {
+export const classifyRoll = (roll, gameId, variant, rules, players = 3) => {
   const plays = analyzeRoll(roll).variants.filter(
     (v) => v.game === gameId && (!variant || variant === 'all' || v.variant === variant)
   )
@@ -42,7 +42,7 @@ export const classifyRoll = (roll, gameId, variant, rules) => {
     .map((v) => ({
       variant: v.variant,
       kicker: v.kicker,
-      loss: callLoss(roll, { game: gameId, ...(v.variant ? { variant: v.variant } : {}) }, rules),
+      loss: callLoss(roll, { game: gameId, ...(v.variant ? { variant: v.variant } : {}) }, rules, players),
     }))
     .sort((a, b) => a.loss - b.loss)[0]
   return best
@@ -51,23 +51,24 @@ export const classifyRoll = (roll, gameId, variant, rules) => {
 /* ────────────────────────────────────────────────────────────── */
 /*  Strength: every roll that makes it, by grade (call-odds.ts)   */
 /* ────────────────────────────────────────────────────────────── */
-export const StrengthChart = ({ rolls, gameId, variant, rules }) => {
+export const StrengthChart = ({ rolls, gameId, variant, rules, players = 3 }) => {
   const data = useMemo(() => {
-    const counts = STRENGTH_GRADES.map(() => 0)
+    const grades = gradesFor(players)
+    const counts = grades.map(() => 0)
     let total = 0
     rolls.forEach((r) => {
-      const info = classifyRoll(r.roll, gameId, variant, rules)
+      const info = classifyRoll(r.roll, gameId, variant, rules, players)
       if (!info) return
-      counts[STRENGTH_GRADES.indexOf(strengthGrade(info.loss))] += r.count
+      counts[grades.findIndex((g) => g.label === strengthGrade(info.loss, players).label)] += r.count
       total += r.count
     })
-    return STRENGTH_GRADES.map((g, i) => ({
+    return grades.map((g, i) => ({
       grade: g,
-      prev: STRENGTH_GRADES[i - 1],
+      prev: grades[i - 1],
       p: total ? counts[i] / total : 0,
     }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rolls, gameId, variant, rules.montereyLoneKeep])
+  }, [rolls, gameId, variant, rules.montereyLoneKeep, players])
 
   return (
     <div className="space-y-2">
@@ -94,20 +95,20 @@ export const StrengthChart = ({ rolls, gameId, variant, rules }) => {
 /* ────────────────────────────────────────────────────────────── */
 /*  Sample Rolls Table                                           */
 /* ────────────────────────────────────────────────────────────── */
-export const SampleRolls = ({ rolls, gameId, variant, hasVariants, rules }) => {
+export const SampleRolls = ({ rolls, gameId, variant, hasVariants, rules, players = 3 }) => {
   const [showAll, setShowAll] = useState(false)
 
   const filtered = useMemo(() => {
     const result = rolls
       .map((r) => ({
         ...r,
-        info: classifyRoll(r.roll, gameId, hasVariants ? variant : null, rules),
+        info: classifyRoll(r.roll, gameId, hasVariants ? variant : null, rules, players),
       }))
       .filter((r) => r.info)
     result.sort((a, b) => a.info.loss - b.info.loss)
     return result
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rolls, gameId, variant, hasVariants, rules.montereyLoneKeep])
+  }, [rolls, gameId, variant, hasVariants, rules.montereyLoneKeep, players])
 
   const display = showAll ? filtered : filtered.slice(0, 20)
 
@@ -156,7 +157,7 @@ export const SampleRolls = ({ rolls, gameId, variant, hasVariants, rules }) => {
                 </TableCell>
               )}
               <TableCell>
-                <StrengthTag loss={r.info.loss} />
+                <StrengthTag loss={r.info.loss} players={players} />
               </TableCell>
               <TableCell className="text-right tabular-nums text-muted-foreground text-sm hidden sm:table-cell">
                 {r.count}×

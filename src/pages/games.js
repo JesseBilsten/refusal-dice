@@ -2,19 +2,20 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'gatsby'
 import { ArrowRight } from 'lucide-react'
 import Layout from '../components/layout'
-import Page, { PageHeader, Panel, NextStep, Term } from '../components/Page'
+import Page, { ChoiceGroup, PageHeader, Panel, NextStep, Term } from '../components/Page'
 import GameCard from '../components/Games/GameCard'
 import { RollInput } from '../components/Dice'
 import { motion, useReducedMotion } from 'framer-motion'
-import { BarkOdds, STRENGTH_GRADES, fmtPct } from '../components/Odds'
+import { BarkOdds, fmtPct, gradesFor } from '../components/Odds'
 import { buttonVariants } from '../components/ui/button'
 import { analyzeRoll } from '../lib/game-validation'
 import { formatCallLabel, GAMES_MAP } from '../lib/games-config'
 import { cn } from '../lib/utils'
 import rollGameMatrix from '../data/roll-game-matrix.json'
-import { CALL_ODDS_PLAYERS, callLoss } from '../strategy'
+import { callLoss } from '../strategy'
 import { SPECIALTY_CALLS, specialtyCalls, worthCalling } from '../components/OddsLab/specialty-calls'
 import { useHouseRules } from '../components/Settings/house-rules'
+import { TABLE_SIZES, useTableSize } from '../components/Settings/table-size'
 import Seo from '../lib/seo'
 
 /**
@@ -146,6 +147,7 @@ const madeOnOneRoll = () => {
 const GamesPage = () => {
   const [diceValues, setDiceValues] = useState(['', '', '', '', ''])
   const [houseRules] = useHouseRules()
+  const [players, setPlayers] = useTableSize()
   const oneRoll = useMemo(madeOnOneRoll, [])
 
   useEffect(() => {
@@ -159,7 +161,7 @@ const GamesPage = () => {
   const playableCall = (id) =>
     (analysis?.variants || [])
       .filter((v) => v.game === id)
-      .sort((a, b) => callLoss(roll, a, houseRules) - callLoss(roll, b, houseRules))[0] || null
+      .sort((a, b) => callLoss(roll, a, houseRules, players) - callLoss(roll, b, houseRules, players))[0] || null
 
   const onDiceChange = useCallback((values) => {
     setDiceValues(values)
@@ -169,7 +171,7 @@ const GamesPage = () => {
 
   const playableIds = SECTIONS.filter((s) => playableCall(s.id)).map((s) => s.id)
   // Your roll's chance of the pencil calling each game it plays (call-odds.ts)
-  const lossOf = (id) => callLoss(roll, playableCall(id), houseRules)
+  const lossOf = (id) => callLoss(roll, playableCall(id), houseRules, players)
   // Games your roll plays rise to the top, strongest first; the rest keep their order
   const ordered = roll
     ? [
@@ -177,6 +179,7 @@ const GamesPage = () => {
         ...SECTIONS.filter((s) => !playableCall(s.id)),
       ]
     : SECTIONS
+  const grades = gradesFor(players)
   const reduced = useReducedMotion()
 
   return (
@@ -194,11 +197,19 @@ const GamesPage = () => {
 
         <Panel tone="tool" title="Which games does my roll play?" className="mb-8">
           <div className="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
-            <RollInput
-              diceValues={diceValues}
-              onDiceChange={onDiceChange}
-              onClear={() => window.history.replaceState({}, '', '/games')}
-            />
+            <div className="space-y-4">
+              <RollInput
+                diceValues={diceValues}
+                onDiceChange={onDiceChange}
+                onClear={() => window.history.replaceState({}, '', '/games')}
+              />
+              <ChoiceGroup
+                label="Players at the table"
+                value={players}
+                onChange={setPlayers}
+                options={TABLE_SIZES.map((n) => ({ value: n, label: n }))}
+              />
+            </div>
             <div aria-live="polite">
               {!roll && <p className="text-muted-foreground">Enter your five dice, or tap Roll. Games your roll plays light up below.</p>}
               {roll && playableIds.length === 0 && (
@@ -224,9 +235,8 @@ const GamesPage = () => {
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Strength is your chance of taking the pencil if you call it with this roll, from rounds played out
-                    by solid bots at a {CALL_ODDS_PLAYERS}-player table: {STRENGTH_GRADES[0].label} is{' '}
-                    {fmtPct(STRENGTH_GRADES[0].max)} or less, {STRENGTH_GRADES[2].label} is still no more than an even
-                    share ({fmtPct(1 / CALL_ODDS_PLAYERS)}).
+                    by solid bots at a {players}-player table: {grades[0].label} is {fmtPct(grades[0].max)} or less,{' '}
+                    {grades[2].label} is still no more than an even share ({fmtPct(1 / players)}).
                   </p>
                   <Link
                     to="/strategy-assistant"
@@ -248,6 +258,7 @@ const GamesPage = () => {
                 oneRoll={oneRoll[s.id]}
                 playable={playableCall(s.id)}
                 loss={playableCall(s.id) ? lossOf(s.id) : null}
+                players={players}
                 dimmed={roll && !playableCall(s.id)}
               />
             </motion.div>
