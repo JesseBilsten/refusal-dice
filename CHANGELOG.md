@@ -4,6 +4,16 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.33.0
+
+- **Specialty games' call advice follows the table size.** When to call
+  Razzle, Boss and Tres Away is worked out at the table size the visitor
+  picked (2–8, remembered site-wide): on the Games page, each game page
+  (whose picker sits at the top for these three) and the Odds Lab's
+  "Every game's odds", which gains the picker; its barking count and the
+  Barking guide follow it too. Heads-up, a pair is worth calling in Boss;
+  from three players it takes two pair. "an 8-player table" reads right.
+
 ## 1.32.0
 
 - **Three lessons on Learn, and a Drills page.** `/learn` now has the

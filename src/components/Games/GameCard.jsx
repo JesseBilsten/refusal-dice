@@ -10,13 +10,13 @@ import { cn } from '../../lib/utils'
 
 /**
  * One game on the Games page: how it's made, a note, how often it comes up
- * (or when it's worth calling), example hands, and links to its page and
+ * (or when it's worth calling at `players`), example hands, and links to its page and
  * every roll that makes it. `playable`: your entered roll plays it (with
  * `loss`, its strength); `dimmed`: your roll doesn't.
  */
 export default function GameCard({ section, oneRoll, playable, loss, players = 3, dimmed }) {
   const meta = GAMES_MAP[section.id]
-  const callLine = useMemo(() => section.callLine?.(), [section])
+  const callLine = useMemo(() => section.callLine?.(players), [section, players])
   return (
     <Panel
       id={section.id}

@@ -16,7 +16,7 @@ import { buttonVariants } from '../components/ui/button'
 import VariantSelector from '../components/VariantSelector'
 import { ArrowRight } from 'lucide-react'
 import { analyzeRoll, isCompetitiveSpecialtyHand } from '../lib/game-validation'
-import { GAMES_MAP, getGameFullName, isSpecialtyGame } from '../lib/games-config'
+import { aTable, GAMES_MAP, getGameFullName, isSpecialtyGame } from '../lib/games-config'
 import SecondCallDistribution from '../components/SecondCallDistribution'
 import rollGameMatrix from '../data/roll-game-matrix.json'
 import { PairedGames, SampleRolls, StrengthChart } from '../components/GameDetail'
@@ -70,11 +70,11 @@ const GAME_CONTENT = {
   razzle: {
     description: 'Most amount of any one number with aces being wild. Equal counts go to the higher face: four 6s beat four 4s.',
     // Worked out from the call odds (specialty-calls.js)
-    strategy: () => `${callAdvice('razzle', fmtPct)} Equal counts go to the higher number, so 6s are the ones to chase.`,
+    strategy: (players) => `${callAdvice('razzle', fmtPct, players)} Equal counts go to the higher number, so 6s are the ones to chase.`,
   },
   boss: {
     description: 'Poker-style hands without straights or flushes. All players reveal their dice, and the highest hand becomes the "Boss." A tie for the best hand means no Boss: no loser, and the Hammer passes left.',
-    strategy: () => `${callAdvice('boss', fmtPct)} If you’re the Boss you get one more roll in secret: pick up any dice, as long as what you keep still beats everyone, then decide whether to call everyone up.`,
+    strategy: (players) => `${callAdvice('boss', fmtPct, players)} If you’re the Boss you get one more roll in secret: pick up any dice, as long as what you keep still beats everyone, then decide whether to call everyone up.`,
     // Computed from the Boss question (situations-catalog.js), so the odds follow the rules
     partialKeep: () => {
       const { s } = SITUATIONS.boss
@@ -90,7 +90,7 @@ const GAME_CONTENT = {
   'tres-away': {
     description: 'Just like golf, lowest score wins. Each die is worth its face value except for 3\'s which are worth 0 points.',
     // Worked out from the call odds (specialty-calls.js)
-    strategy: () => `${callAdvice('tres-away', fmtPct)} 3s are gold.`,
+    strategy: (players) => `${callAdvice('tres-away', fmtPct, players)} 3s are gold.`,
     partialKeep: 'After each roll put out at least one die. Put out every 3; a 1 joins them only beside three 3s. With no 3s, put out just your lowest die and roll the rest.',
   },
   barking: {
@@ -107,11 +107,11 @@ const TOTAL_ROLLS = 7776
 
 /** Max rolls for probability table per game */
 
-const calcSingleRollProb = (gameId) => {
+const calcSingleRollProb = (gameId, players) => {
   let count = 0
   if (isSpecialtyGame(gameId)) {
     Object.values(rollGameMatrix).forEach(rd => {
-      if (isCompetitiveSpecialtyHand(rd.roll, gameId, callThresholds())) count += rd.count || 0
+      if (isCompetitiveSpecialtyHand(rd.roll, gameId, callThresholds(players))) count += rd.count || 0
     })
   } else {
     Object.values(rollGameMatrix).forEach(rd => {
@@ -121,12 +121,12 @@ const calcSingleRollProb = (gameId) => {
   return (count / TOTAL_ROLLS) * 100
 }
 
-const getRollsForGame = (gameId) => {
+const getRollsForGame = (gameId, players) => {
   const rolls = []
   const add = (rd) => rolls.push({ roll: rd.roll, count: rd.count, analysis: analyzeRoll(rd.roll) })
   if (isSpecialtyGame(gameId)) {
     Object.values(rollGameMatrix).forEach(rd => {
-      if (isCompetitiveSpecialtyHand(rd.roll, gameId, callThresholds())) add(rd)
+      if (isCompetitiveSpecialtyHand(rd.roll, gameId, callThresholds(players))) add(rd)
     })
   } else {
     Object.values(rollGameMatrix).forEach(rd => {
@@ -147,9 +147,18 @@ const GameDetailTemplate = ({ pageContext }) => {
   const [variant, setVariant] = useState('all')
   const [houseRules] = useHouseRules()
   const [players, setPlayers] = useTableSize()
+  const specialty = isSpecialtyGame(gameId)
+  const tablePicker = (
+    <ChoiceGroup
+      label="Players at the table"
+      value={players}
+      onChange={setPlayers}
+      options={TABLE_SIZES.map((n) => ({ value: n, label: n }))}
+    />
+  )
 
-  const singleRollProb = useMemo(() => calcSingleRollProb(gameId), [gameId])
-  const gameRolls = useMemo(() => getRollsForGame(gameId), [gameId])
+  const singleRollProb = useMemo(() => calcSingleRollProb(gameId, players), [gameId, players])
+  const gameRolls = useMemo(() => getRollsForGame(gameId, players), [gameId, players])
   const totalMatching = useMemo(() => gameRolls.reduce((s, r) => s + r.count, 0), [gameRolls])
 
 
@@ -188,10 +197,19 @@ const GameDetailTemplate = ({ pageContext }) => {
         {/* ────────────────────────────── */}
         {/*  Layer 1: At-a-Glance Stats   */}
         {/* ────────────────────────────── */}
+        {specialty && <div className="mb-4">{tablePicker}</div>}
         {gameId !== 'barking' && (
           <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-            <Stat value={`${singleRollProb.toFixed(1)}%`} label="Made on one roll" />
-            <Stat value={totalMatching.toLocaleString()} label="Rolls that make it" sub={`of ${TOTAL_ROLLS.toLocaleString()}`} />
+            <Stat
+              value={`${singleRollProb.toFixed(1)}%`}
+              label={specialty ? 'Worth calling' : 'Made on one roll'}
+              sub={specialty ? `on one roll, at ${players} players` : undefined}
+            />
+            <Stat
+              value={totalMatching.toLocaleString()}
+              label={specialty ? 'Rolls worth calling' : 'Rolls that make it'}
+              sub={`of ${TOTAL_ROLLS.toLocaleString()}`}
+            />
             <Stat value={gameRolls.length} label="Unique patterns" sub="order ignored" className="col-span-2 sm:col-span-1" />
           </div>
         )}
@@ -200,7 +218,7 @@ const GameDetailTemplate = ({ pageContext }) => {
           <div className={`mb-8 grid gap-3 sm:gap-4 ${content.strategy && content.partialKeep ? 'sm:grid-cols-2' : ''}`}>
             {content.strategy && (
               <Panel tone="note" title="When to call it">
-                <p className="text-sm">{typeof content.strategy === 'function' ? content.strategy() : content.strategy}</p>
+                <p className="text-sm">{typeof content.strategy === 'function' ? content.strategy(players) : content.strategy}</p>
               </Panel>
             )}
             {content.partialKeep && (
@@ -265,7 +283,7 @@ const GameDetailTemplate = ({ pageContext }) => {
               <Panel
                 className="mb-6"
                 title={`A competitive ${gameMeta.name} hand`}
-                description="How often one roll of five gives a hand worth calling on."
+                description={`How often one roll of five gives a hand worth calling on at ${aTable(players)}.`}
               >
                 <div className="max-w-xl">
                   <ProbabilityBar label="1 roll" p={singleRollProb / 100} />
@@ -306,14 +324,10 @@ const GameDetailTemplate = ({ pageContext }) => {
               />
             </div>
 
-            {/* The table and the variant: the two sections right below (the table size is remembered site-wide) */}
+            {/* The table and the variant: the two sections right below (the table size is remembered site-wide;
+                a specialty game picks it at the top, since its hands worth calling depend on it) */}
             <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-3">
-              <ChoiceGroup
-                label="Players at the table"
-                value={players}
-                onChange={setPlayers}
-                options={TABLE_SIZES.map((n) => ({ value: n, label: n }))}
-              />
+              {!specialty && tablePicker}
               {gameMeta.hasVariants && (
                 <div className="space-y-2">
                   <span className="block text-sm font-semibold">Variant</span>
@@ -328,7 +342,7 @@ const GameDetailTemplate = ({ pageContext }) => {
             {/* Strength Distribution */}
             <Panel collapsible className="mb-6"
               title="Strength distribution"
-              description={`How strong are ${gameMeta.name} hands? Every roll that makes it, graded by the Hammer’s chance of the pencil calling it at a ${players}-player table (from rounds played by solid bots).`}
+              description={`How strong are ${gameMeta.name} hands? Every roll that makes it, graded by the Hammer’s chance of the pencil calling it at ${aTable(players)} (from rounds played by solid bots).`}
             >
               <StrengthChart
                 rolls={gameRolls}
@@ -342,7 +356,7 @@ const GameDetailTemplate = ({ pageContext }) => {
             {/* Sample Rolls */}
             <Panel collapsible className="mb-6"
               title="Sample rolls"
-              description={`${gameRolls.length} unique roll patterns for ${gameMeta.name}, strongest first: the Hammer’s chance of the pencil calling it at a ${players}-player table.`}
+              description={`${gameRolls.length} unique roll patterns for ${gameMeta.name}, strongest first: the Hammer’s chance of the pencil calling it at ${aTable(players)}.`}
               badge={<Badge variant="outline" className="text-xs">{gameRolls.length}</Badge>}
             >
               <SampleRolls

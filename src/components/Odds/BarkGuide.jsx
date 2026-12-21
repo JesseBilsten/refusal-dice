@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { formatCallLabel } from '../../lib/games-config'
 import { Hand } from '../Dice'
 import { barkOdds, barkTable } from '../../strategy'
@@ -9,6 +9,7 @@ import { Disclosure } from './Explain'
 import ProbabilityBar from './ProbabilityBar'
 import UnheldCalls from './UnheldCalls'
 import { useHouseRules } from '../Settings/house-rules'
+import { useTableSize } from '../Settings/table-size'
 
 const BAR = 'grid-cols-[minmax(0,8.5rem)_1fr_auto] gap-2 sm:grid-cols-[minmax(0,11rem)_1fr_auto] sm:gap-3'
 
@@ -16,10 +17,10 @@ const BAR = 'grid-cols-[minmax(0,8.5rem)_1fr_auto] gap-2 sm:grid-cols-[minmax(0,
  * The Barking page, short answer first (progressive disclosure): the
  * verdict in a line, your worst roll against a bark at your table size,
  * then the detail behind it as questions, closed until asked. One player
- * count drives every view.
+ * count drives every view: the visitor's table size, remembered site-wide.
  */
 export default function BarkGuide({ className }) {
-  const [players, setPlayers] = useState(3)
+  const [players, setPlayers] = useTableSize()
   const [rules] = useHouseRules()
   const bark = barkOdds(players, rules)
   const rows = barkTable(players, rules)

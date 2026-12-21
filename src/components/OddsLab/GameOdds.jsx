@@ -1,13 +1,13 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { Badge } from '../ui/badge'
-import { Panel } from '../Page'
+import { ChoiceGroup, Panel } from '../Page'
 import { Button } from '../ui/button'
 import VariantSelector from '../VariantSelector'
 import { X } from 'lucide-react'
 import GameLink from '../GameLink'
 import uniqueRollsData from '../../data/unique-rolls.json'
 import {
-  GAMES, GAMES_MAP, getGameName,
+  aTable, GAMES, GAMES_MAP, getGameName,
   isSpecialtyGame, SPECIALTY_GAME_IDS,
 } from '../../lib/games-config'
 import {
@@ -20,6 +20,7 @@ import EveryPossibility from './EveryPossibility'
 import { BarkGuide, OddsLabLink, ProbabilityBar, fmtPct } from '../Odds'
 import { barkOdds, barkTable } from '../../strategy'
 import { useHouseRules } from '../Settings/house-rules'
+import { TABLE_SIZES, useTableSize } from '../Settings/table-size'
 import { callFilters, callThresholds, specialtyCalls } from './specialty-calls'
 import { PRESETS } from '../../lib/roll-query'
 
@@ -27,17 +28,14 @@ import { PRESETS } from '../../lib/roll-query'
 
 const TOTAL = 7776
 
-/** The table size the barking figures assume, as on the Barking page */
-const BARK_PLAYERS = 3
-
 /**
  * The rolls that do better barking than making their best call, at
- * BARK_PLAYERS players under these house rules (hammer-odds.ts against
- * seat-odds.ts, through strategy/bark.ts): sorted roll keys, e.g. "11234"
+ * `players` under these house rules (hammer-odds.ts against seat-odds.ts,
+ * through strategy/bark.ts): sorted roll keys, e.g. "11234"
  */
-const barkWorthy = (rules) => {
-  const bark = barkOdds(BARK_PLAYERS, rules)
-  return new Set(barkTable(BARK_PLAYERS, rules).filter((r) => r.best.loss > bark).map((r) => r.dice.join('')))
+const barkWorthy = (rules, players) => {
+  const bark = barkOdds(players, rules)
+  return new Set(barkTable(players, rules).filter((r) => r.best.loss > bark).map((r) => r.dice.join('')))
 }
 const sortedKey = (roll) => [...roll].sort((a, b) => a - b).join('')
 
@@ -49,28 +47,32 @@ const CALLOUT_TITLES = {
   'tres-away': <><GameLink id="tres-away">Tres Away</GameLink>: when to call</>,
 }
 
-/** Precompute game odds + specialty breakdowns (runs once at module load) */
-const GAME_ODDS = (() => {
-  const allRolls = []
-  for (let a = 1; a <= 6; a++)
-    for (let b = 1; b <= 6; b++)
-      for (let c = 1; c <= 6; c++)
-        for (let d = 1; d <= 6; d++)
-          for (let e = 1; e <= 6; e++)
-            allRolls.push([a, b, c, d, e])
+const ALL_ROLLS = []
+for (let a = 1; a <= 6; a++)
+  for (let b = 1; b <= 6; b++)
+    for (let c = 1; c <= 6; c++)
+      for (let d = 1; d <= 6; d++)
+        for (let e = 1; e <= 6; e++)
+          ALL_ROLLS.push([a, b, c, d, e])
 
-  return GAMES.map(g => {
+const ODDS_CACHE = new Map()
+
+/** Game odds + specialty breakdowns at `players` (the specialty games' hands worth calling depend on it), cached */
+const gameOddsAt = (players) => {
+  if (ODDS_CACHE.has(players)) return ODDS_CACHE.get(players)
+  const allRolls = ALL_ROLLS
+  const out = GAMES.map(g => {
     // Barking depends on the house rules: filled in by the page (withBarking)
     if (g.id === 'barking') return { ...g, count: 0, pct: 0, variants: null, specialty: null }
     if (isSpecialtyGame(g.id)) {
       // Compute specialty distribution counts using shared thresholds
-      const filters = callFilters()[g.id] || []
+      const filters = callFilters(players)[g.id] || []
       const specialty = {}
       filters.forEach(f => { specialty[f.id] = 0 })
 
       let competitiveCount = 0
       allRolls.forEach(roll => {
-        const cls = classifySpecialtyRoll(roll, g.id, callThresholds())
+        const cls = classifySpecialtyRoll(roll, g.id, callThresholds(players))
         Object.keys(cls).forEach(k => { if (cls[k]) specialty[k]++ })
         if (cls.competitive) competitiveCount++
       })
@@ -101,13 +103,15 @@ const GAME_ODDS = (() => {
       specialty: null,
     }
   })
-})()
+  ODDS_CACHE.set(players, out)
+  return out
+}
 
-/** GAME_ODDS with the barking card's count for these house rules */
-const withBarking = (rules) => {
-  const worthy = barkWorthy(rules)
+/** gameOddsAt(players) with the barking card's count for these house rules */
+const withBarking = (rules, players) => {
+  const worthy = barkWorthy(rules, players)
   const count = uniqueRollsData.uniqueRolls.filter((r) => worthy.has(sortedKey(r.roll))).reduce((n, r) => n + r.count, 0)
-  return GAME_ODDS.map((g) =>
+  return gameOddsAt(players).map((g) =>
     g.id === 'barking' ? { ...g, count, pct: parseFloat(((count / TOTAL) * 100).toFixed(1)) } : g
   )
 }
@@ -121,14 +125,14 @@ const pctBarBg = () => 'bg-primary'
 /* ───────────────────── sub-components ────────────────────────── */
 
 /** When to call a specialty game: the Hammer's chance of staying off the pencil, by starting hand */
-const StrategyCallout = ({ gameId }) => {
-  const calls = useMemo(() => specialtyCalls(gameId), [gameId])
+const StrategyCallout = ({ gameId, players }) => {
+  const calls = useMemo(() => specialtyCalls(gameId, players), [gameId, players])
   if (!calls) return null
   return (
     <Panel tone="note" title={CALLOUT_TITLES[gameId]} className="space-y-3">
       <p className="text-sm leading-relaxed">
         How often the Hammer stays off the pencil calling {getGameName(gameId)} with each kind of roll, everyone
-        playing, at a {calls.players}-player table. An even share is {fmtPct(calls.even)}.
+        playing, at {aTable(calls.players)}. An even share is {fmtPct(calls.even)}.
       </p>
       <div className="space-y-2">
         {calls.rows.map((r) => (
@@ -157,7 +161,7 @@ const StrategyCallout = ({ gameId }) => {
 }
 
 /** Compact game odds card */
-const GameOddsCard = ({ game, isSelected, onClick }) => {
+const GameOddsCard = ({ game, players, isSelected, onClick }) => {
   const isAlways = isSpecialtyGame(game.id)
 
   return (
@@ -194,7 +198,7 @@ const GameOddsCard = ({ game, isSelected, onClick }) => {
 
       <p className="text-xs text-muted-foreground tabular-nums">
         {game.count.toLocaleString()} / {TOTAL.toLocaleString()} rolls
-        {game.id === 'barking' && ` do better barking, ${BARK_PLAYERS} players`}
+        {game.id === 'barking' && ` do better barking, ${players} players`}
       </p>
 
       {game.variants && (
@@ -207,7 +211,7 @@ const GameOddsCard = ({ game, isSelected, onClick }) => {
 
       {game.specialty && (
         <div className="flex flex-col gap-0.5 mt-2 text-xs text-muted-foreground">
-          {callFilters()[game.id]?.map(f => (
+          {callFilters(players)[game.id]?.map(f => (
             <div key={f.id} className="flex justify-between">
               <span>{f.label}</span>
               <span className="tabular-nums font-medium">
@@ -222,7 +226,7 @@ const GameOddsCard = ({ game, isSelected, onClick }) => {
 }
 
 /** Co-playable games: other games you could also call on these rolls */
-const CoPlayableGames = ({ matchingRolls, currentGameId, variant }) => {
+const CoPlayableGames = ({ matchingRolls, currentGameId, variant, players }) => {
   const coPlayable = useMemo(() => {
     const counts = {}
     matchingRolls.forEach(r => {
@@ -233,7 +237,7 @@ const CoPlayableGames = ({ matchingRolls, currentGameId, variant }) => {
         if (seen.has(key)) return
         // For specialty games, only count if the roll meets competitive threshold
         if (isSpecialtyGame(v.game)) {
-          const cls = classifySpecialtyRoll(r.roll, v.game, callThresholds())
+          const cls = classifySpecialtyRoll(r.roll, v.game, callThresholds(players))
           if (!cls.competitive) return
         }
         seen.add(key)
@@ -245,7 +249,7 @@ const CoPlayableGames = ({ matchingRolls, currentGameId, variant }) => {
     return Object.values(counts)
       .map(c => ({ ...c, pct: c.count / total }))
       .sort((a, b) => b.pct - a.pct)
-  }, [matchingRolls, currentGameId, variant])
+  }, [matchingRolls, currentGameId, variant, players])
 
   if (!coPlayable.length) return null
 
@@ -284,8 +288,12 @@ const OddsDashboard = () => {
   const [variant, setVariant] = useState(null) // 'high' | 'low' | null
   const [specialtyFilter, setSpecialtyFilter] = useState(null) // e.g. '3-sixes', 'trips-plus'
   const [rules] = useHouseRules()
-  const gameOdds = useMemo(() => withBarking(rules), [rules])
-  const worthy = useMemo(() => barkWorthy(rules), [rules])
+  const [players, setPlayers] = useTableSize()
+  const gameOdds = useMemo(() => withBarking(rules, players), [rules, players])
+  const worthy = useMemo(() => barkWorthy(rules, players), [rules, players])
+  const filters = callFilters(players)
+  // A tier this table size doesn't have (a strong filter at another size) falls back to worth calling
+  const tier = filters[selectedId]?.some((f) => f.id === specialtyFilter) ? specialtyFilter : 'competitive'
   const detailRef = useRef(null)
 
   // Read URL parameters on mount to initialize from Games page links
@@ -336,13 +344,12 @@ const OddsDashboard = () => {
       if (variant) return getKickerStrength(r.roll, selectedId) === variant
       if (isSpecialtyGame(selectedId)) {
         // Always apply at least the competitive threshold for specialty games
-        const cls = classifySpecialtyRoll(r.roll, selectedId, callThresholds())
-        const tier = specialtyFilter || 'competitive'
+        const cls = classifySpecialtyRoll(r.roll, selectedId, callThresholds(players))
         return cls[tier] === true
       }
       return true
     })
-  }, [selectedId, variant, specialtyFilter, worthy])
+  }, [selectedId, variant, tier, worthy, players])
 
   const totalInstances = useMemo(
     () => matchingRolls.reduce((s, r) => s + r.count, 0),
@@ -360,10 +367,18 @@ const OddsDashboard = () => {
 
   return (
     <>
-      <p className="mb-6 text-muted-foreground">
+      <p className="mb-4 text-muted-foreground">
         How often one throw of five dice makes each game, exact over all 7,776 rolls. Tap a game to see every roll
-        that makes it.
+        that makes it. Razzle, Boss and Tres Away count the hands worth calling, and barking the rolls that do better
+        passing the Hammer: both depend on how many play.
       </p>
+      <ChoiceGroup
+        className="mb-6"
+        label="Players at the table"
+        value={players}
+        onChange={setPlayers}
+        options={TABLE_SIZES.map((n) => ({ value: n, label: n }))}
+      />
 
         {/* ── Odds Grid ── */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 mb-8">
@@ -371,6 +386,7 @@ const OddsDashboard = () => {
             <GameOddsCard
               key={g.id}
               game={g}
+              players={players}
               isSelected={selectedId === g.id}
               onClick={() => handleGameClick(g.id)}
             />
@@ -397,13 +413,13 @@ const OddsDashboard = () => {
                       onChange={v => setVariant(v)}
                     />
                   )}
-                  {callFilters()[selectedId] && (
+                  {filters[selectedId] && (
                     <ToggleGroup
                       type="single"
-                      value={specialtyFilter || 'competitive'}
+                      value={tier}
                       onValueChange={v => setSpecialtyFilter(v === 'competitive' ? null : v)}
                     >
-                      {callFilters()[selectedId].map(f => (
+                      {filters[selectedId].map(f => (
                         <ToggleGroupItem key={f.id} value={f.id}>
                           {f.label}
                           {selectedGame.specialty?.[f.id] != null && (
@@ -428,7 +444,7 @@ const OddsDashboard = () => {
 
             {/* Strategy Insight for specialty games */}
             {CALLOUT_TITLES[selectedId] && (
-              <StrategyCallout gameId={selectedId} />
+              <StrategyCallout gameId={selectedId} players={players} />
             )}
 
             {/* Co-playable games (barking's guide lists its own rolls, at any table size) */}
@@ -436,6 +452,7 @@ const OddsDashboard = () => {
               matchingRolls={matchingRolls}
               currentGameId={selectedId}
               variant={variant}
+              players={players}
             />}
 
             {/* Verification: every roll, the same view as the Odds Lab */}
