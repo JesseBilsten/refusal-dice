@@ -4,6 +4,21 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.34.0
+
+- **Online play, milestone 1: accounts and a lobby** (not live yet). The
+  owner's decisions are recorded (Gatsby with a client-only `/online`,
+  Supabase's free tier kept awake daily, Resend as turns@refusaldice.com,
+  invite-only games). The database (`supabase/migrations`): profiles,
+  games and seats, row-level security, and every change as a function that
+  checks who's asking; `npm run test:db` (part of `npm test`) signs in as
+  each player on PGlite and checks what they can see and do. Sign-in by
+  emailed link, a display name, your games, a new table, invites and a
+  table waiting to start are proposed at `/design/online/`,
+  `/design/online-account/` and `/design/online-lobby/`. A daily Netlify
+  function keeps the Supabase project awake. Setup steps:
+  `docs/ONLINE_PLAY.md`.
+
 ## 1.33.0
 
 - **Specialty games' call advice follows the table size.** When to call
