@@ -12,7 +12,7 @@ Guidance for Claude (and humans) working in this repo. Product direction lives i
 npm ci            # install from the lockfile (preferred over npm install)
 npm run develop   # dev server at http://localhost:8000 (GraphiQL at /___graphql)
 npm run build     # production build into /public
-npm test          # Jest
+npm test          # Jest, then npm run test:db (the database rules on PGlite)
 npm run typecheck # tsc over the TypeScript engine
 npm run format    # Prettier
 ```
@@ -51,6 +51,8 @@ src/
                     Dice/ = the dice kit: Die, Hand (game + kicker groups), DiceGroup, RollInput; opt-in 3D and sound
                     Tutorial/ = the /learn guided round (script.ts holds its scripted dice)
                     Odds/ = the odds-decision pattern (verdict, comparison bars, outcome grid, math, questions)
+                    Online/ = online play (proposed): Account (sign-in, display name), Lobby (games, invites, a table
+                              waiting to start), index (the signed-in app, talking to Supabase through lib/online.js)
   design-system/     The live design system (/design): registry.js (every component and its status), examples.jsx,
                     guides.jsx (Overview, Foundations), ThemePlayground.jsx + theme-draft.js, DesignLayout, DocPage
   lib/
@@ -208,10 +210,10 @@ Simulated odds mean "against (and as) solid bots". Show the sample size and that
   - **Extra check:** `master` is the live site, so the latest CI run on it should be green (`gh run list -L 1 --branch master`).
   - **Handoff and lessons:** `notes/handoff.md` (live), `notes/handoff-archive.md`, and @notes/lessons.md.
 
-## Infrastructure direction (Phase 4, not built yet)
+## Online play (Phase 4, in progress)
 
 - **Backend:** Supabase (magic-link auth, Postgres with row-level security, Realtime, presence, Edge Functions).
-- **Email:** Resend (or Postmark).
+- **Email:** Resend, sending as `turns@refusaldice.com` (also Supabase Auth's SMTP for sign-in links).
 - **Site hosting:** stays on Netlify.
 - **Server authority:**
   - Dice are rolled server-side with a cryptographically secure RNG.
@@ -221,4 +223,8 @@ Simulated odds mean "against (and as) solid bots". Show the sample size and that
   - Send only when it's your turn and you're not present.
   - Debounce, include a signed deep link, honor notification preferences, and include a one-click unsubscribe link (List-Unsubscribe header).
 - **Secrets:** go in Netlify/Supabase environment settings, never in the repo. Only public keys (e.g. the Supabase anon key) may be exposed to the client.
-- Whether to stay on Gatsby or move to Next.js/Vite is an open decision for the start of Phase 4. Don't migrate frameworks before then.
+- **Framework (decided 2026-12-22):** the site stays on Gatsby; online play is a client-only `/online` section.
+- **Built:** `supabase/migrations/` (tables, row-level security, every change as a checked function), tested by
+  `supabase/tests/` (`npm run test:db`, PGlite on Node's test runner, part of `npm test`); `src/lib/online.js` (the
+  client, reading `GATSBY_SUPABASE_URL` and `GATSBY_SUPABASE_ANON_KEY`); `netlify/functions/keep-awake.mjs`. A schema
+  change is a new migration file plus tests that sign in as each player. Design and setup: `docs/ONLINE_PLAY.md`.

@@ -1,7 +1,9 @@
 # Online play: the Phase 4 design
 
-Status: **draft for the owner's decisions** (2026-12-19). Nothing here is built. The decisions it needs are at the end,
-and also in ROADMAP.md's "Open questions".
+Status: **decided 2026-12-22; milestone 1 built** (1.34.0): the database, its security rules and tests
+(`supabase/`), sign-in and the lobby (`src/components/Online`, `src/lib/online.js`, proposed at `/design/online/`),
+and the keep-awake job. Nothing is live until the screens are approved and Supabase is set up ("Switching it on"
+below).
 
 ## What version 1 is
 
@@ -78,7 +80,8 @@ phase's fields fails on any new field until it's checked.
 
 ## Milestones
 
-1. **Accounts and a lobby:** sign in by email, start a game, invite by link, take seats, start.
+1. **Accounts and a lobby:** sign in by email, start a game, invite by link, take seats. _Built 2026-12-22 (1.34.0);
+   starting a game moves to milestone 2, which creates its engine state on the server._
 2. **Play a game online:** the `act` function, the redacted views, live updates, and the table UI reused from Play.
 3. **Turn emails:** presence, debouncing, signed links, unsubscribe.
 4. **Polish:** turn clocks, bot replacement, rematch, finished-game history, the post-game review.
@@ -86,12 +89,37 @@ phase's fields fails on any new field until it's checked.
 Each milestone is its own pull request, with tests. The security rules get tests that sign in as one player and try
 to read another's dice.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-22)
 
-1. **Framework:** stay on Gatsby with a client-only `/online` route (recommended), or move the site to Next.js or
-   Vite first?
-2. **Supabase:** OK to use the free tier with a daily keep-awake job, and move to Pro only when needed? You'd create
-   the Supabase project yourself, and the keys go in Netlify's environment settings, never in the repo.
-3. **Email:** Resend, sending as something like `turns@refusaldice.com`? It needs DNS records on refusaldice.com.
-4. **Who can play:** invite-only games among friends for version 1 (recommended), or open games with strangers?
-5. **Names:** pick a display name at sign-up, or use the email's first part until changed?
+1. **Framework:** stay on Gatsby, with a client-only `/online` section.
+2. **Supabase:** the free tier, kept awake by a daily scheduled function (`netlify/functions/keep-awake.mjs`); Pro
+   only when needed.
+3. **Email:** Resend, sending as `turns@refusaldice.com`.
+4. **Who can play:** invite-only games among friends for version 1.
+5. **Names:** a display name picked at sign-up, suggested from the email's first part (the default; not asked).
+
+## Built so far
+
+- `supabase/migrations/`: the tables (`profiles`, `games`, `seats`), row-level security (you read your own
+  profile, the games you sit in and your tablemates' names; signed-out visitors read nothing), and every change as a
+  function that checks who's asking: `set_profile`, `create_game`, `game_preview`, `join_game`, `add_bot`,
+  `remove_seat`, `leave_game`, `cancel_game`, `update_game`, `ping`. A change to a game's seats touches the game's
+  row, which players watch through Realtime (Realtime can't filter deletes).
+- `supabase/tests/`: `npm run test:db` (part of `npm test`) loads the migrations into PGlite, a Postgres that runs
+  in Node, with a stand-in for Supabase's auth, then signs in as each player and checks what they can and can't see
+  and do. Jest can't load PGlite's WebAssembly, so it runs on Node's own test runner.
+- `src/lib/online.js`: the Supabase client and the calls; `src/components/Online/`: the screens (proposed).
+
+## Switching it on (owner's steps)
+
+1. **Supabase:** create a free project (any region near your players). In its SQL editor, run
+   `supabase/migrations/20261222000000_lobby.sql` (or link the folder with the Supabase CLI and `supabase db push`).
+2. **Supabase Auth → URL configuration:** Site URL `https://refusaldice.com`; redirect URLs
+   `https://refusaldice.com/online/**` and `http://localhost:8000/online/**`.
+3. **Resend:** add the domain refusaldice.com and the DNS records it lists where the domain's DNS lives; create an
+   API key. **Supabase Auth → SMTP settings:** host `smtp.resend.com`, port 465, user `resend`, the API key as the
+   password, sender `turns@refusaldice.com`. (Supabase's built-in email only sends a few sign-in emails an hour.)
+4. **Netlify → Site configuration → Environment variables:** `GATSBY_SUPABASE_URL` and
+   `GATSBY_SUPABASE_ANON_KEY` (Supabase → Project settings → API: the project URL and the anon public key). Never the
+   service-role key. Redeploy.
+5. Approve the online screens at `/design/online/`; the `/online` page then goes in.

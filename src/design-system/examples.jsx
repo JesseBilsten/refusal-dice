@@ -111,6 +111,9 @@ import { PRESETS } from '../lib/roll-query'
 import GameReview from '../components/Play/GameReview'
 import { MissedLesson, RefuserLesson } from '../components/Tutorial/Lessons'
 import Drills from '../components/Drills'
+import Online from '../components/Online'
+import { ProfileForm, SignInForm } from '../components/Online/Account'
+import { GameLobby, JoinPreview, MyGames, NewGame } from '../components/Online/Lobby'
 import { sampleDecisions } from '../components/Play/review-model'
 import { namesFor } from '../components/Trainer/names'
 import { seatOdds } from '../strategy'
@@ -156,6 +159,104 @@ function LessonsExample() {
         <RefuserLesson onNext={() => setLesson('missed')} />
       ) : (
         <MissedLesson />
+      )}
+    </div>
+  )
+}
+
+// Online play's screens with sample data: nothing here reaches a server
+const pause = () => new Promise((r) => setTimeout(r, 400))
+const ONLINE_YOU = 'you'
+
+function OnlineAccountExample() {
+  const [sent, setSent] = useState(null)
+  return (
+    <div className="space-y-6">
+      <SignInForm
+        sent={sent}
+        intro="New here? The same link makes your account."
+        onSend={async (email) => {
+          await pause()
+          setSent(email)
+        }}
+      />
+      {sent && (
+        <Button variant="outline" size="sm" onClick={() => setSent(null)}>
+          Back to the form
+        </Button>
+      )}
+      <ProfileForm first name="Ann Lee" onSave={pause} />
+    </div>
+  )
+}
+
+function OnlineLobbyExample() {
+  const [view, setView] = useState('host')
+  const [game, setGame] = useState({
+    id: 'g1',
+    invite_code: 'K7QX4M2B',
+    status: 'lobby',
+    seats_max: 4,
+    host_id: ONLINE_YOU,
+    seats: [
+      { seat: 0, playerId: ONLINE_YOU, bot: null, name: 'Ann' },
+      { seat: 1, playerId: 'ben', bot: null, name: 'Ben' },
+    ],
+  })
+  const free = (seats) => [0, 1, 2, 3, 4, 5, 6, 7].find((n) => !seats.some((s) => s.seat === n))
+  const games = [
+    game,
+    { id: 'g2', invite_code: 'ZP3M8RCD', status: 'playing', seats_max: 3, host_id: 'cat',
+      seats: [{ seat: 0, playerId: 'cat', name: 'Cat' }, { seat: 1, playerId: ONLINE_YOU, name: 'Ann' }, { seat: 2, bot: 'solid' }] },
+  ]
+  return (
+    <div className="space-y-6">
+      <ChoiceGroup
+        label="Show"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'host', label: 'Your table' },
+          { value: 'guest', label: 'A friend’s table' },
+          { value: 'list', label: 'Your games' },
+          { value: 'invite', label: 'An invite' },
+        ]}
+      />
+      {view === 'list' && (
+        <div className="space-y-6">
+          <NewGame onCreate={pause} />
+          <MyGames games={games} you={ONLINE_YOU} pathOf={() => '/design/online-lobby/'} />
+          <MyGames games={[]} you={ONLINE_YOU} pathOf={() => '/'} />
+        </div>
+      )}
+      {view === 'invite' && (
+        <div className="space-y-6">
+          <JoinPreview preview={{ gameId: 'g3', hostName: 'Cat', status: 'lobby', seatsTaken: 2, seatsMax: 5 }} onJoin={pause} />
+          <JoinPreview preview={{ gameId: 'g4', hostName: 'Dan', status: 'lobby', seatsTaken: 3, seatsMax: 3 }} onJoin={pause} />
+          <JoinPreview preview={null} />
+        </div>
+      )}
+      {(view === 'host' || view === 'guest') && (
+        <GameLobby
+          game={view === 'host' ? game : { ...game, host_id: 'ben', seats: game.seats.map((s) => (s.seat === 1 ? { ...s, name: 'Ben' } : s)) }}
+          you={ONLINE_YOU}
+          inviteUrl="https://refusaldice.com/online/K7QX4M2B"
+          onAddBot={async (bot) => {
+            await pause()
+            setGame((g) => ({ ...g, seats: [...g.seats, { seat: free(g.seats), playerId: null, bot, name: null }].sort((a, b) => a.seat - b.seat) }))
+          }}
+          onRemove={async (seat) => {
+            await pause()
+            setGame((g) => ({ ...g, seats: g.seats.filter((s) => s.seat !== seat) }))
+          }}
+          onTableSize={async (n) => {
+            await pause()
+            if (n < game.seats.length) throw new Error('More people are seated than that')
+            setGame((g) => ({ ...g, seats_max: n }))
+          }}
+          onLeave={pause}
+          onCancel={pause}
+        />
       )}
     </div>
   )
@@ -1085,6 +1186,10 @@ export const EXAMPLES = {
   'game-review': () => <GameReviewExample />,
   lessons: () => <LessonsExample />,
   drills: () => <Drills />,
+  'online-account': () => <OnlineAccountExample />,
+  'online-lobby': () => <OnlineLobbyExample />,
+  // Without Supabase's settings (as here) it says online play isn't switched on
+  online: () => <Online />,
   // Actual size, then the two print sheets (scroll sideways on a phone)
   'reference-card': () => (
     <div className="space-y-6">

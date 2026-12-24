@@ -800,7 +800,7 @@ const DOCS = [
     'Learn',
     'components/Tutorial/Lessons.jsx',
     ['RefuserLesson', 'MissedLesson'],
-    'Guided lessons 2 and 3 for `/learn`, after the first round. **Your say as a refuser:** you’re the 1st refusal, Ava calls Pairs High and you hold no pair; the odds of accepting and refusing come from the generated accept-odds table (every roll that holds nothing, played out by solid bots at 3 players), then both refuse and Ava makes a second call nobody can refuse. **Missing the game:** after a refused first call, Ben’s second call is Pairs High; you and Ava miss, you choose what to keep (one pair, a pair and a kicker die, or nothing, with feedback), you both miss again and replay a cycle, and Ava, the only miss, takes the pencil. Scripted dice in `lessons-script.ts`, played through the engine by `tutorial-lessons.test.ts`. On `/learn` the three lessons are tabs.',
+    'Guided lessons 2 and 3 for `/learn`, after the first round. Your say as a refuser: you’re the 1st refusal, Ava calls Pairs High and you hold no pair; the odds of accepting and refusing come from the generated accept-odds table (every roll that holds nothing, played out by solid bots at 3 players), then both refuse and Ava makes a second call nobody can refuse. Missing the game: after a refused first call, Ben’s second call is Pairs High; you and Ava miss, you choose what to keep (one pair, a pair and a kicker die, or nothing, with feedback), you both miss again and replay a cycle, and Ava, the only miss, takes the pencil. Scripted dice in `lessons-script.ts`, played through the engine by `tutorial-lessons.test.ts`. On `/learn` the three lessons are tabs.',
     { status: A, proposed: '2026-12-19', approved: '2026-12-20', liveAt: '/learn' }
   ),
   pat(
@@ -809,8 +809,35 @@ const DOCS = [
     'Learn',
     'components/Drills/index.jsx',
     ['Drills'],
-    'Micro-drills (ROADMAP Phase 1): one quick question at a time, answered at once. **Which games?** a roll; pick every kicker game it makes. **Who loses?** three finished hands and a call; pick who takes the pencil, or a replay. **Second calls:** after a refused call, is this second call allowed (the trap: the same game in the other variant)? **What can I keep?** a first roll with dice marked; is that a legal keep? Questions come from seeds and are graded by the engine’s rules (`Drills/drills-model.ts`, `drills.test.ts`); the score is for this visit only. It’s the `/drills` page, linked from the nav and the end of each lesson.',
+    'Micro-drills (ROADMAP Phase 1): one quick question at a time, answered at once. Which games? a roll; pick every kicker game it makes. Who loses? three finished hands and a call; pick who takes the pencil, or a replay. Second calls: after a refused call, is this second call allowed (the trap: the same game in the other variant)? What can I keep? a first roll with dice marked; is that a legal keep? Questions come from seeds and are graded by the engine’s rules (`Drills/drills-model.ts`, `drills.test.ts`); the score is for this visit only. It’s the `/drills` page, linked from the nav and the end of each lesson.',
     { status: A, proposed: '2026-12-19', approved: '2026-12-20', liveAt: '/drills' }
+  ),
+  pat(
+    'online-account',
+    'Online sign-in',
+    'Play',
+    'components/Online/Account.jsx',
+    ['SignInForm', 'ProfileForm'],
+    'Signing in to play online (docs/ONLINE_PLAY.md), with no password: `SignInForm` takes an email and sends a link that signs you in on this device, then says to check your email. `ProfileForm` asks once for the name the table sees (1–24 characters, suggested from the email) and whether to get turn emails; changeable later. Both show the server’s message when something fails.',
+    { status: P, proposed: '2026-12-22' }
+  ),
+  pat(
+    'online-lobby',
+    'Online lobby',
+    'Play',
+    'components/Online/Lobby.jsx',
+    ['NewGame', 'MyGames', 'JoinPreview', 'GameLobby', 'BackToGames'],
+    'Online play’s lobby (milestone 1, invite-only): `NewGame` starts a table of 2–8 seats; `MyGames` lists the games you sit in; `JoinPreview` is an invite before you join (who’s asking, how full, or why you can’t); `GameLobby` is a table waiting to start: the invite link with Copy, the table size and bots for the host, every seat with Host and You, Remove for the host, Leave or Cancel. Start waits for milestone 2. Presentation only: the data and every change come through props, each change an async call whose error is shown.',
+    { status: P, proposed: '2026-12-22' }
+  ),
+  pat(
+    'online',
+    'Online play',
+    'Play',
+    'components/Online/index.jsx',
+    ['Online'],
+    'The signed-in online section, run in the browser only (`/online`, once approved): sign-in, your name once, then your games and a new table, or one table by its invite code (`/online/<code>`): its lobby, kept live through Supabase Realtime, or the invite. Talks to Supabase through `lib/online.js`; the database allows only what `supabase/migrations` grants (tested in `supabase/tests`). Without the Supabase settings it says online play isn’t switched on, as in this example.',
+    { status: P, proposed: '2026-12-22' }
   ),
   pat(
     'game-card',

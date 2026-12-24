@@ -151,7 +151,7 @@ Build it once and every later phase gets cheaper.
 
 ## Phase 4 — Online async multiplayer with email turn alerts
 
-_Design drafted 2026-12-19: [docs/ONLINE_PLAY.md](docs/ONLINE_PLAY.md) (architecture, data, security, emails, milestones and the decisions it needs)._
+_Design drafted 2026-12-19, decided 2026-12-22: [docs/ONLINE_PLAY.md](docs/ONLINE_PLAY.md). Milestone 1 (accounts and a lobby) built 2026-12-22 (1.34.0): the database and its security rules, tested; sign-in and the lobby screens, proposed at `/design/online/`; waiting on their approval and the Supabase and Resend setup (the doc's "Switching it on")._
 
 1. **Backend (recommended):** **Supabase**, which covers:
    - sign-in by emailed magic link
@@ -189,12 +189,12 @@ _Design drafted 2026-12-19: [docs/ONLINE_PLAY.md](docs/ONLINE_PLAY.md) (architec
 ## Open questions
 
 - **Expert bots: which approach?** (2026-12-19) Following the generated tables made no stronger bot (Phase 3 item 2). Recommended: an Expert that, at each call, refusal and keep, plays out a few hundred rounds per option against solid bots in a web worker and picks the best, as the hints do. It would think for a second or so per move and should beat Solid by playing to Solid's habits. The alternatives: teaching bots to read what a call signals (decoys), which needs a model of how real players call; or parking Expert.
-- **Online play: five decisions** (2026-12-19), listed at the end of [docs/ONLINE_PLAY.md](docs/ONLINE_PLAY.md): stay on Gatsby; Supabase's free tier with a keep-awake job; Resend sending from refusaldice.com; invite-only games for version 1; how display names work. Recommended answers are in the doc.
 
 ## Decision log
 
 | Date | Decision | Notes |
 |---|---|---|
+| 2026-12-22 | Online play: stay on Gatsby (client-only `/online`); Supabase free tier with a daily keep-awake job; Resend as `turns@refusaldice.com`; invite-only games for version 1 | Owner picked the recommended answer to each; display names picked at sign-up (the default) |
 | 2026-12-20 | Owner approved `Lessons` and `Drills` | Owner: "approve the lessons and drills"; `/learn` has three lesson tabs, `/drills` joins the nav (1.32.0) |
 | 2026-12-17 | Owner approved `TrainerStats`, `ReferenceCard`, `AcceptWithoutGame`; `GameReview` tentatively | Registry `approved: '2026-12-17'`; GameReview may change with feedback from real games |
 | 2026-12-17 | Analytics: Umami Cloud free tier, not Netlify Analytics (~$9/month) | Owner: "$9/mo seems pretty expensive for a site that may not be getting much traffic"; free first, pay if it proves worth it |
