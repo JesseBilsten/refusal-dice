@@ -21,8 +21,18 @@ const TABS = [
 const LearnPage = () => {
   const [tab, setTab] = useState(TABS[0].id)
   const tabsRef = useRef(null)
+  const headingRef = useRef(null)
+  const focusLesson = useRef(null)
   useEffect(() => setTab(tabFromUrl(TABS)), [])
-  const chooseTab = (id, { scroll } = {}) => {
+  useEffect(() => {
+    // Only Next (not a direct link or tab selection) requests a focus handoff.
+    if (focusLesson.current !== tab) return
+    focusLesson.current = null
+    tabsRef.current?.scrollIntoView({ block: 'start' })
+    headingRef.current?.focus()
+  }, [tab])
+  const chooseTab = (id, { focus } = {}) => {
+    focusLesson.current = focus ? id : null
     window.history.replaceState(
       null,
       '',
@@ -31,10 +41,8 @@ const LearnPage = () => {
         : `${window.location.pathname}?tab=${id}`
     )
     setTab(id)
-    // From a lesson's end: back up to the tabs, so the next lesson starts at its top
-    if (scroll) tabsRef.current?.scrollIntoView({ block: 'start' })
   }
-  const next = (id) => () => chooseTab(id, { scroll: true })
+  const next = (id) => () => chooseTab(id, { focus: true })
 
   return (
     <Layout>
@@ -61,8 +69,10 @@ const LearnPage = () => {
           />
         </div>
         {tab === 'round' && <Tutorial onNext={next('refuser')} />}
-        {tab === 'refuser' && <RefuserLesson onNext={next('missed')} />}
-        {tab === 'missed' && <MissedLesson />}
+        {tab === 'refuser' && (
+          <RefuserLesson onNext={next('missed')} headingRef={headingRef} />
+        )}
+        {tab === 'missed' && <MissedLesson headingRef={headingRef} />}
         <NextStep
           to="/drills"
           title="Quick drills"

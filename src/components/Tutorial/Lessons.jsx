@@ -126,6 +126,7 @@ function LessonTable({
   feedback,
   onRestart,
   unrolled,
+  headingRef,
 }) {
   const view = useMemo(() => viewFor(game, 'you'), [game])
   const current = steps[step]
@@ -208,7 +209,13 @@ function LessonTable({
         })}
       </div>
 
-      <Panel tone="tool" as="div" title={current.title} aria-live="polite">
+      <Panel
+        tone="tool"
+        as="div"
+        title={current.title}
+        headingRef={headingRef}
+        aria-live="polite"
+      >
         <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
           {current.body}
         </div>
@@ -279,7 +286,7 @@ function acceptOptions(odds) {
 
 /* ── Lesson 2: your say as the 1st refusal ── */
 
-export function RefuserLesson({ onNext }) {
+export function RefuserLesson({ onNext, headingRef }) {
   const { game, act, rollIds, bump, reset } = useLessonGame(
     newRefuserGame,
     REFUSER_PLAYERS
@@ -551,13 +558,14 @@ export function RefuserLesson({ onNext }) {
       feedback={feedback}
       onRestart={restart}
       unrolled={step === 'welcome'}
+      headingRef={headingRef}
     />
   )
 }
 
 /* ── Lesson 3: missing the game ── */
 
-export function MissedLesson({ onNext }) {
+export function MissedLesson({ onNext, headingRef }) {
   const { game, act, rollIds, bump, reset } = useLessonGame(
     newMissedGame,
     MISSED_PLAYERS
@@ -763,6 +771,7 @@ export function MissedLesson({ onNext }) {
       feedback={feedback}
       onRestart={restart}
       unrolled={step === 'welcome'}
+      headingRef={headingRef}
     />
   )
 }

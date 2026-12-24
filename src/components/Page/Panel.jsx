@@ -16,6 +16,7 @@ import { cn } from '../../lib/utils'
  */
 export default function Panel({
   title,
+  headingRef,
   description,
   actions,
   tone = 'default',
@@ -73,7 +74,12 @@ export default function Panel({
           <div>
             {title && (
               <h2
-                className={tone === 'note' ? 'text-subheading' : 'text-heading'}
+                ref={headingRef}
+                tabIndex={headingRef ? -1 : undefined}
+                className={cn(
+                  tone === 'note' ? 'text-subheading' : 'text-heading',
+                  headingRef && 'scroll-mt-20'
+                )}
               >
                 {heading}
               </h2>

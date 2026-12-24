@@ -4,6 +4,13 @@ Every release of refusaldice.com, newest first. Versions are
 major.minor.patch ([docs/WORKFLOW.md](docs/WORKFLOW.md)): each pull request
 bumps the version once and adds its entry here.
 
+## 1.34.1
+
+- **Learn: keep your place between lessons.** Next lesson puts keyboard
+  focus on the new lesson's heading, instead of jumping back to lesson one
+  on the next Tab. Direct links and lesson tab selections keep their
+  existing focus behavior.
+
 ## 1.34.0
 
 - **Online play, milestone 1: accounts and a lobby** (not live yet). The

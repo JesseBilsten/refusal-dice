@@ -39,3 +39,23 @@ No axe violations on any page, in either theme. Four problems found and fixed in
 - **A VoiceOver pass** (Safari on iPhone and macOS): play a round, the tutorial and a trainer question, and confirm
   each move is read once, and in order.
 - Reduced motion and 200% zoom, checked by hand on Play and the tutorial.
+
+## Learn lesson handoff regression (1.34.1)
+
+Run the optional Chromium smoke test against the production build. It uses
+only the keyboard to finish lessons one and two and checks the next heading
+receives focus, the next Tab stays in the new lesson, and direct links and
+tab selection do not move focus to a heading. It repeats at desktop light
+and phone-width dark sizes.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm run build
+# One terminal:
+npx gatsby serve
+# Another terminal:
+node scripts/check-learn-focus.cjs
+```
+
+This does not replace the outstanding Safari VoiceOver check.
